@@ -4,7 +4,7 @@
 
 ### Added
 - Link previews in chat apps (WhatsApp, Signal, Telegram, ...): group invites and share links each get their own title, text and image
-- "Open in the Hereabouts app" on the invite page on Android, which opens the companion app (it asks before joining)
+- "Open in the Hereabouts app" on the invite page on Android, which opens the companion app (it asks before joining). Off by default while the app isn't in any store; an admin turns it on with `occ config:app:set hereabouts app_link --value=true --type=boolean`
 - Nextcloud notifications when someone joins a group (member or guest), sent to everyone else in it; clicking one opens the group
 - Members can leave a group they don't own ("Leave group" in the group settings, web and companion app)
 
@@ -16,6 +16,7 @@
 - Stopping a share link asks first
 - Group map, guest page and share-link page now use the same full-screen live map
 - Redesigned guest sign-up form on the invite page
+- New App Store description
 - People who stop sending updates count as not sharing after 15 minutes: guests drop out of the group, members stay but their position is hidden
 
 ### Fixed

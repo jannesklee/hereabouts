@@ -12,6 +12,7 @@ $userId = $_['user_id'] ?? null;
 $userDisplayName = $_['user_display_name'] ?? null;
 $mainUrl = $_['main_url'] ?? null;
 $debug = $_['debug'] ?? false;
+$appLink = $_['app_link'] ?? false;
 $swUrl = $_['sw_url'] ?? '';
 
 // Material Design Icons (same set as the Vue app's vue-material-design-icons)
@@ -52,9 +53,11 @@ $iconShield = $icon('M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5
 		</div>
 		<p class="ls-join-desc">You'll see everyone in this group on your map. Whether you share your own location is a separate choice you can make at any time.</p>
 		<button id="ls-join-group-btn" type="button" class="ls-btn ls-btn--primary">Join group</button>
+		<?php if ($appLink): ?>
 		<!-- Shown by join.js on Android only -->
 		<a class="ls-join-applink" id="ls-open-app" hidden><?php print_unescaped($iconPhone); ?>Open in the Hereabouts app</a>
 		<p class="ls-join-applink-missing" id="ls-app-missing" hidden>The Hereabouts app isn't installed on this phone.</p>
+		<?php endif; ?>
 	</div>
 
 	<div class="ls-join-card" id="ls-user-joined-view" style="display:none">
@@ -119,9 +122,11 @@ $iconShield = $icon('M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5
 			<?php if ($debug): ?>
 			<button id="ls-fake-btn" type="button" class="ls-btn ls-btn--secondary">Use fake location (testing)</button>
 			<?php endif; ?>
+			<?php if ($appLink): ?>
 			<!-- Shown by join.js on Android only -->
 			<a class="ls-join-applink" id="ls-open-app" hidden><?php print_unescaped($iconPhone); ?>Open in the Hereabouts app</a>
 			<p class="ls-join-applink-missing" id="ls-app-missing" hidden>The Hereabouts app isn't installed on this phone. You can share right here instead.</p>
+			<?php endif; ?>
 		</div>
 
 		<div class="ls-join-note">

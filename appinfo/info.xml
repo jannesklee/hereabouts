@@ -3,7 +3,17 @@
     <id>hereabouts</id>
     <name>Hereabouts</name>
     <summary>Live location sharing for family and friends</summary>
-    <description>Share your live location with family and friends directly within Nextcloud. No third-party services, no apps to install — just send a link.</description>
+    <description><![CDATA[Share your live location with family and friends, right inside your Nextcloud. Your locations stay on your own server instead of going to a third-party service.
+
+- Tap "Share my location" and see everyone in your group on a live map
+- Invite people with a link. Anyone without a Nextcloud account joins in their browser: no app, no sign-up
+- Send a link that shows just your location, for 15 minutes, an hour, four hours or until you stop it
+- Stop sharing at any time. Anyone who stops sending updates drops off the map after 15 minutes
+- Group members get a Nextcloud notification when someone joins, and the owner can remove people
+
+Hereabouts keeps no location history, only each person's latest position.
+
+The map tiles are loaded from OpenStreetMap.]]></description>
     <version>0.1.6</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Jannes Klee</author>

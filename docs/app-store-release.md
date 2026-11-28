@@ -1,111 +1,93 @@
 # Nextcloud App Store — Release & Signing Guide
 
-## Prerequisites
+How a release gets from a git tag into the Nextcloud App Store.
 
-- `openssl` available on your machine
-- GitHub repo secrets configured (see step 5)
-- A Nextcloud account on apps.nextcloud.com
+- **GitHub** builds the package: pushing a tag `vX.Y.Z` runs `.github/workflows/release.yml`, which creates the GitHub release with `hereabouts-X.Y.Z.tar.gz`. GitHub never sees the signing key.
+- **The maintainer's laptop** signs and publishes: `scripts/release-appstore.sh X.Y.Z` downloads that package, signs it with the private key (stored gpg-encrypted, decrypted with the Nitrokey only for the signing), checks the signature, and hands the download link plus signature to apps.nextcloud.com.
+
+Everything below lives in `~/.nextcloud/certificates/`.
 
 ---
 
 ## One-time setup
 
-### 1. Generate a key pair
+### 1. Key pair and certificate (done)
+
+The key pair was generated locally (`openssl req -nodes -newkey rsa:4096 -keyout hereabouts.key -out hereabouts.csr -subj "/CN=hereabouts"`), and the CSR was signed by Nextcloud in [nextcloud/app-certificate-requests#1483](https://github.com/nextcloud/app-certificate-requests/pull/1483). Save the certificate from that PR as `~/.nextcloud/certificates/hereabouts.crt`. It's public; only the key is secret.
+
+PRs to that repo need the full PR template (DCO box, AI disclosure), and every commit a `Signed-off-by` line added by the human author.
+
+### 2. Encrypt the private key with the Nitrokey
 
 ```bash
-mkdir -p ~/.nextcloud/certificates/
-cd ~/.nextcloud/certificates/
-openssl req -nodes -newkey rsa:4096 -keyout hereabouts.key -out hereabouts.csr -subj "/CN=hereabouts"
+cd ~/.nextcloud/certificates
+gpg --card-status
 ```
 
-Keep `hereabouts.key` secret — never commit it.
+"Encryption key" must show a fingerprint, not `[none]`. If it's empty, set up the card first (`gpg --card-edit`, then `admin`, `generate`).
 
-### 2. Get the certificate signed by Nextcloud
+```bash
+# Encrypted to the Nitrokey: this is the copy the release script uses
+gpg --encrypt --recipient <FINGERPRINT> --output hereabouts.key.gpg hereabouts.key
+# Backup with a passphrase, keep it offline (e.g. a USB stick in a drawer)
+gpg --symmetric --cipher-algo AES256 --output hereabouts.key.backup.gpg hereabouts.key
+# Both must print OK before the plain key goes
+gpg --decrypt hereabouts.key.gpg | cmp - hereabouts.key && echo OK
+gpg --decrypt hereabouts.key.backup.gpg | cmp - hereabouts.key && echo OK
+shred -u hereabouts.key
+```
 
-Submit a pull request to `https://github.com/nextcloud/app-certificate-requests`:
-
-- Create the file `hereabouts/hereabouts.csr` in the PR with the contents of `~/.nextcloud/certificates/hereabouts.csr`
-- Include a link to the repo (`https://github.com/jannesklee/hereabouts`) in the PR description
-
-Nextcloud reviewers will sign it and post `hereabouts.crt` back in the PR.
-Save the certificate to `~/.nextcloud/certificates/hereabouts.crt`.
+Keep the backup: without the key, new releases need a new certificate, and re-registering the app on apps.nextcloud.com deletes all its existing releases.
 
 ### 3. Register the app on apps.nextcloud.com
 
-1. Create an account at `https://apps.nextcloud.com`
-2. Go to `https://apps.nextcloud.com/developer/apps/new`
-3. Paste the contents of `hereabouts.crt` into the **Certificate** field
-4. Generate the ownership proof:
+1. Log in at `https://apps.nextcloud.com` (an account with a GitHub login works)
+2. Open `https://apps.nextcloud.com/developer/apps/new`
+3. Paste the contents of `hereabouts.crt` into **Certificate**
+4. Create the ownership proof (gpg asks for the Nitrokey PIN):
    ```bash
-   echo -n "hereabouts" | openssl dgst -sha512 -sign ~/.nextcloud/certificates/hereabouts.key | openssl base64
+   echo -n "hereabouts" | openssl dgst -sha512 -sign <(gpg --decrypt ~/.nextcloud/certificates/hereabouts.key.gpg) | openssl base64
    ```
-5. Paste the output into the **Signature** field and submit
+5. Paste the output into **Signature** and submit
 
-### 4. Get an API token
+### 4. API token
 
-On apps.nextcloud.com go to **My Account → API Token** and copy it.
+On apps.nextcloud.com: **Account → API Token**. The release script asks for it each time (input hidden). To skip that, store it encrypted like the key:
 
-### 5. Add secrets
-
-On GitHub, go to repo **Settings → Secrets and variables → Actions** and add:
-
-| Secret | Value |
-|---|---|
-| `APP_PRIVATE_KEY` | Full contents of `~/.nextcloud/certificates/hereabouts.key` |
-| `APP_PUBLIC_CRT` | Full contents of `~/.nextcloud/certificates/hereabouts.crt` |
-| `APPSTORE_TOKEN` | The API token from apps.nextcloud.com |
-
-`GITHUB_TOKEN` (used to create the release and upload the tarball) is provided automatically by GitHub Actions — no separate secret needed.
-
----
-
-## Running the release from GitHub
-
-This repo's CI/release path is GitHub Actions. `.github/workflows/release.yml` builds the frontend, tarballs the app, and creates a GitHub release via `softprops/action-gh-release`. It triggers on a `v*.*.*` tag push.
-
-Nothing needs to be configured beyond the repo secrets in step 5 above — GitHub Actions is enabled by default and runners are hosted, no self-managed runner to register.
-
-The CSR PR to `nextcloud/app-certificate-requests` and registration on apps.nextcloud.com (steps 2–4 above) are unaffected by any of this — those are external processes tied to the Nextcloud project and your apps.nextcloud.com account, not to where this repo's CI runs.
-
----
-
-## Before the first release
-
-### Fix the licence tag in `appinfo/info.xml`
-
-The App Store validator requires the SPDX identifier for Nextcloud 31+:
-
-```xml
-<!-- change: -->
-<licence>agpl</licence>
-<!-- to: -->
-<licence>AGPL-3.0-or-later</licence>
+```bash
+read -rs T && printf %s "$T" | gpg --encrypt --recipient <FINGERPRINT> --output ~/.nextcloud/certificates/appstore-token.gpg; unset T
 ```
 
-### Wire up signing in the release pipeline
-
-The `.github/workflows/release.yml` has the skeleton ready. Once the certificate is in place, uncomment and complete the signing and App Store push steps. The pipeline needs to:
-
-1. Run `occ integrity:sign-app` to produce `appinfo/signature.json` (verified by Nextcloud on install)
-2. Package the tarball (excluding dev files via `.nextcloudignore`)
-3. Upload the tarball to the GitHub release
-4. Push the release to the App Store via the `R0Wi/nextcloud-appstore-push-action` action — handles the tarball signature automatically
+(Paste the token after the first command and press Enter; nothing is shown.)
 
 ---
 
 ## Per-release checklist
 
-1. Update `CHANGELOG.md`
-2. Bump the version in `appinfo/info.xml`
-3. Commit and push
-4. Tag: `git tag v1.0.0 && git push origin v1.0.0`
-5. The GitHub Actions pipeline triggers automatically on the tag and publishes to the App Store
+1. `CHANGELOG.md`: turn the `## X.Y.Z – unreleased` heading into `## X.Y.Z – YYYY-MM-DD`. The App Store shows the section under the heading that starts with `## X.Y.Z` (also `## [X.Y.Z]` or `## vX.Y.Z`).
+2. `appinfo/info.xml`: `<version>X.Y.Z</version>`. The workflow refuses a tag that doesn't match it.
+3. Commit and push.
+4. Tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
+5. Wait until the **Release** workflow on GitHub (repo → Actions) has finished and the release shows `hereabouts-X.Y.Z.tar.gz`.
+6. Test run, uploads nothing: `scripts/release-appstore.sh X.Y.Z --dry-run`
+7. Publish: `scripts/release-appstore.sh X.Y.Z` (asks for the Nitrokey PIN, the token unless stored, and a final yes)
+8. Check `https://apps.nextcloud.com/apps/hereabouts`
+
+If the upload fails, the script prints the App Store's answer. Uploading the same version again replaces it (HTTP 200 instead of 201), so after a fix just run step 7 again.
+
+---
+
+## App Store rules worth knowing
+
+- Archive: at most 20 MB, exactly one top folder named `hereabouts`, no `.git`. `.nextcloudignore` decides what goes in; the release script checks the rest.
+- `appinfo/info.xml` is validated against `https://apps.nextcloud.com/schema/apps/info.xsd`. Check before tagging: `curl -fsSLO https://apps.nextcloud.com/schema/apps/info.xsd && xmllint --noout --schema info.xsd appinfo/info.xml`
+- Screenshots: at most 2 MiB each. `info.xml` loads them from `img/` on GitHub's `main` branch.
+- The `<description>` in `info.xml` is shown as Markdown on the store page.
 
 ---
 
 ## How signing works (background)
 
-Two independent signatures are involved:
+The App Store gets only a download link, so it can't know whether the file was changed on GitHub's side. The signature proves it wasn't: `openssl dgst -sha512 -sign` over the exact `.tar.gz`, checked by the store against the certificate it has on file (which Nextcloud signed), and again by every Nextcloud server that installs the app.
 
-- **`appinfo/signature.json`** — created by `occ integrity:sign-app`. Contains SHA-512 hashes of every file in the app plus a cryptographic signature. Committed to the repo and included in the tarball. Nextcloud verifies this on install.
-- **Tarball signature** — a signature over the `.tar.gz` archive itself, submitted to the App Store alongside the download URL. The `R0Wi/nextcloud-appstore-push-action` computes and submits this automatically.
+Nextcloud also knows a second, optional signature: `appinfo/signature.json` from `occ integrity:sign-app`, with a hash of every file. Nextcloud only checks it for apps that ship one (`Checker::runInstanceVerification`), and creating it needs a running Nextcloud, so Hereabouts doesn't ship one.

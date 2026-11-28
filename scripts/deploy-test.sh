@@ -23,7 +23,7 @@ esac
 cd "$(dirname "$0")/.."
 npm run build
 rsync -rlpt --delete --chmod=D755,F644 \
-	--exclude-from=.nextcloudignore --exclude=CLAUDE.md \
+	--exclude-from=.nextcloudignore \
 	./ "$host:$staging/"
 ssh -t "$host" "sudo mkdir -p '$dest' && sudo rsync -rlpt --delete ~/'$staging'/ '$dest'/ && sudo chown -R www-data:www-data '$dest'"
 echo "Installed to $host:$dest"

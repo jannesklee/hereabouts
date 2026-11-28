@@ -19,6 +19,8 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\Exceptions\AppConfigTypeConflictException;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -37,6 +39,7 @@ class PageController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private IUserManager $userManager,
 		private IConfig $config,
+		private IAppConfig $appConfig,
 		private IL10N $l,
 		private ?string $userId,
 	) {
@@ -115,6 +118,7 @@ class PageController extends Controller {
 			'user_id' => $this->userId,
 			'user_display_name' => $userDisplayName,
 			'debug' => $this->config->getSystemValueBool('debug', false),
+			'app_link' => $this->appLinkEnabled(),
 			'sw_url' => $this->urlGenerator->linkToRoute('hereabouts.page.serviceWorker'),
 		]);
 		\OCP\Util::addHeader('link', ['rel' => 'manifest', 'href' => $this->urlGenerator->linkToRoute('hereabouts.page.joinManifest', ['token' => $token])]);
@@ -323,5 +327,21 @@ class PageController extends Controller {
 		$this->groupMemberMapper->insert($member);
 
 		return $group;
+	}
+
+	/**
+	 * Whether the invite page offers "Open in the Hereabouts app" (Android).
+	 * Off unless the admin turns it on, because the companion app isn't in
+	 * any store yet:
+	 *   occ config:app:set hereabouts app_link --value=true --type=boolean
+	 * A value stored with another type would make getValueBool() throw, and
+	 * that mustn't break the invite page, so it counts as off.
+	 */
+	private function appLinkEnabled(): bool {
+		try {
+			return $this->appConfig->getValueBool(Application::APP_ID, 'app_link', false);
+		} catch (AppConfigTypeConflictException $e) {
+			return false;
+		}
 	}
 }

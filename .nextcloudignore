@@ -12,6 +12,10 @@ companion/
 .expo/
 .gitignore
 
+# Notes for developers, not needed on a server
+CLAUDE.md
+docs/
+
 # Build config
 vite.config.ts
 tsconfig*.json
