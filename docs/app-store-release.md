@@ -64,6 +64,14 @@ read -rs T && printf %s "$T" | gpg --encrypt --recipient <FINGERPRINT> --output 
 
 ## Per-release checklist
 
+0. Compatibility test on every Nextcloud version `info.xml` claims (fresh servers in Docker, all checks must pass):
+   ```bash
+   npm run build
+   docker compose -f docker-compose.compat.yml up -d
+   scripts/compat-test.sh
+   docker compose -f docker-compose.compat.yml down -v
+   ```
+   When `max-version` goes up, add that version to `docker-compose.compat.yml` and the script's default list.
 1. `CHANGELOG.md`: turn the `## X.Y.Z – unreleased` heading into `## X.Y.Z – YYYY-MM-DD`. The App Store shows the section under the heading that starts with `## X.Y.Z` (also `## [X.Y.Z]` or `## vX.Y.Z`).
 2. `appinfo/info.xml`: `<version>X.Y.Z</version>`. The workflow refuses a tag that doesn't match it.
 3. Commit and push.

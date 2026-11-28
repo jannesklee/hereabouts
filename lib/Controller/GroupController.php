@@ -74,7 +74,6 @@ class GroupController extends Controller {
 	 * Creates a new named group owned by the current user.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function create(string $name = ''): DataResponse {
 		$name = trim($name);
 		if ($name === '') {
@@ -103,7 +102,6 @@ class GroupController extends Controller {
 	 * group. Does not affect any other group or share link they have.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function setVisibility(int $id, bool $visible = true): DataResponse {
 		try {
 			$member = $this->groupMemberMapper->findByGroupAndUser($id, $this->userId);
@@ -128,7 +126,6 @@ class GroupController extends Controller {
 	 * and stops, instead of re-adding them.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function removeMember(int $id, string $userId): DataResponse {
 		try {
 			$group = $this->groupMapper->find($id);
@@ -176,7 +173,6 @@ class GroupController extends Controller {
 	 * removed member, they can come back through the invite link.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function leave(int $id): DataResponse {
 		try {
 			$group = $this->groupMapper->find($id);
@@ -200,7 +196,6 @@ class GroupController extends Controller {
 	 * group-scoped).
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function delete(int $id): DataResponse {
 		try {
 			$group = $this->groupMapper->find($id);
@@ -268,9 +263,13 @@ class GroupController extends Controller {
 
 	/**
 	 * Logged-in user accepts an invite link and joins the group.
+	 *
+	 * Like every logged-in route that changes something, this one keeps
+	 * Nextcloud's CSRF check: the join page sends the requesttoken from its
+	 * <head>, the web app sends it through @nextcloud/axios, and the companion
+	 * passes with its OCS-APIRequest header. See docs/dev-notes.md.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function accept(string $token): DataResponse {
 		try {
 			$group = $this->groupMapper->findByToken($token);

@@ -35,7 +35,6 @@ class ShareController extends Controller {
 	 * Create a timed share link. duration=0 means no expiry.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function create(int $duration = 0): DataResponse {
 		$share = new Share();
 		$share->setOwnerUserId($this->userId);
@@ -51,7 +50,6 @@ class ShareController extends Controller {
 	 * Revoke a share early.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function revoke(int $id): DataResponse {
 		try {
 			$share = $this->shareMapper->find($id);

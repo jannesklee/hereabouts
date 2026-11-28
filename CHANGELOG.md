@@ -22,6 +22,7 @@ First release in the Nextcloud App Store.
 - People who stop sending updates count as not sharing after 15 minutes: guests drop out of the group, members stay but their position is hidden
 
 ### Fixed
+- Security: while you're logged in to Nextcloud, another website can no longer make your browser act in Hereabouts for you (for example delete a group, remove someone, hide your position or send a fake one). These actions use Nextcloud's protection against such requests again
 - The group owner can now remove guests (the remove button did nothing for them); a removed guest's open page stops sharing
 - Companion app as a guest: when the owner removes you or deletes the group, the app stops sending there, says so in the group list, and stops location updates if nothing else is shared (it used to keep sending every 5 s)
 

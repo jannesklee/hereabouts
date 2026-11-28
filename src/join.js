@@ -77,7 +77,12 @@ import GuestLive from './GuestLive.vue'
 
 		function join() {
 			if (joinBtn) { joinBtn.disabled = true; joinBtn.textContent = 'Joining…' }
-			fetch(ACCEPT_URL, { method: 'POST' })
+			// Nextcloud's CSRF token (every page has it in <head>), without
+			// which the server refuses the request
+			fetch(ACCEPT_URL, {
+				method: 'POST',
+				headers: { requesttoken: document.head.dataset.requesttoken || '' },
+			})
 				.then(function (r) {
 					if (!r.ok) throw new Error('accept failed')
 					return r.json()

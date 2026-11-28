@@ -35,7 +35,6 @@ class PositionController extends Controller {
 	 * Authenticated user updates their position.
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function update(
 		float $lat, float $lon,
 		?float $acc = null, ?float $alt = null,

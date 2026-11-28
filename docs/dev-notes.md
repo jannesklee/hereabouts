@@ -208,3 +208,16 @@ Only the app's own JSON answers end a link: `403 {"error":"removed"}` and `404 {
 ## Guest positions: "removed" right after a deliberate rejoin (2026-11-25)
 
 Since 0.1.6, `GET /guest/{token}/positions` answers only for an active guest and returns `403 {"error":"removed"}` to a removed one. The guest page's map (`GuestLive.vue`) asks for positions the moment it mounts, which is before the first position update (the one carrying `rejoin=1`) has lifted the removal. Treating that first `removed` as final would send a guest who deliberately starts again straight back to the "removed" screen. So `GuestLive` only emits `removed` once `sharing.sends > 0`, i.e. after one of this session's updates was accepted. The companion doesn't have the problem: it maps `removed` from this endpoint to `not_sharing` and leaves ending a link to the background task, which sees the server's answer to `rejoin` directly.
+
+## CSRF: logged-in POST routes had the check switched off (2026-11-28)
+
+**Symptom:** every route that changes something for a logged-in user (position, create/delete group, accept, visibility, remove member, leave, create/revoke share link) had `#[NoCSRFRequired]`. A request with only the session cookie and no token went through (`scripts/compat-test.sh` showed 200 on NC 33, 34 and 35), so another website could make a logged-in user's browser delete their group or post a position for them. `#[NoCSRFRequired]` also skips Nextcloud's strict-cookie check (`SecurityMiddleware` only runs it when the CSRF check is on), and `index.php` routes are left to that middleware, so nothing else stops it. The session cookie is `SameSite=Lax`, which stops most cross-site POSTs in current browsers, but not from sites on the same registrable domain.
+
+**Why it wasn't needed:** none of the clients relies on the exception. `@nextcloud/axios` sends the `requesttoken` header (and refreshes the token on 412). The companion sends `OCS-APIRequest: true`, and `Request::passesCSRFCheck()` treats that header as passing (browsers can't add it cross-site without a CORS preflight). Only the join page's plain `fetch` to `accept` sent nothing; it now sends `document.head.dataset.requesttoken`, which every Nextcloud page has, public ones included.
+
+**Fix:** the attribute is gone from those 9 methods. It stays on GET routes and on the public guest/share-link routes (no account behind them). A failed check answers `412 {"message":"CSRF check failed"}`.
+
+**Test env gotchas found on the way** (all in `scripts/compat-test.sh`):
+- Right after `occ app:enable`, the app's URLs answer a plain Nextcloud 404 page for a few seconds, and `nextcloud.log` stays empty. Apache's APCu cache still has the old app list, and occ (CLI, its own APCu) can't clear it. Enabling in the web UI doesn't have this.
+- `occ config:app:set` likewise reaches the web server only after a few seconds ("stored ... in fast cache").
+- A login POST to `/index.php/login` without an `Origin` header fails with `loginErrors: ["invalidOrigin"]` (base64 JSON in `initial-state-core-loginErrors` on the login page it redirects to). Browsers always send it; curl needs `-H "Origin: <base url>"`.

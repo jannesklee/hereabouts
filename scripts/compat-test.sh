@@ -44,6 +44,9 @@ check() {
 	return 1
 }
 
+# requesttoken: Nextcloud's CSRF token from the last body (the <head> of a page)
+requesttoken() { grep -o 'data-requesttoken="[^"]*"' "$TMP/body" | head -1 | cut -d'"' -f2; }
+
 # json <jq expression> <what>: passes if the expression is true for the last body
 json() {
 	if jq -e "$1" "$TMP/body" >/dev/null 2>&1; then ok "$2"; else fail "$2" "$(head -c 300 "$TMP/body")"; fi
@@ -77,6 +80,16 @@ run_one() {
 
 	local out
 	if out=$(occ app:enable hereabouts 2>&1); then ok "app:enable hereabouts"; else fail "app:enable hereabouts" "$out"; return; fi
+	# Apache caches the list of enabled apps for a while, and occ (command
+	# line) can't clear that cache: right after app:enable, the app's URLs
+	# answer 404 for a bit
+	local code
+	for i in $(seq 60); do
+		code=$(curl -s -o /dev/null -w '%{http_code}' "${ADMIN[@]}" "$APP/api/groups")
+		[ "$code" != 404 ] && break
+		sleep 2
+	done
+	if [ "$code" = 404 ]; then fail "the app's URLs still answer 404 two minutes after app:enable"; return; fi
 	docker exec -u www-data -e OC_PASS="$BOB_PASS" "$C" php occ user:add --password-from-env bob >/dev/null 2>&1
 
 	# Admin: main page (creates the admin's first group), group list, position
@@ -95,7 +108,12 @@ run_one() {
 	if check 200 "invite page (no login)" "$APP/join/$TOKEN"; then
 		lacks 'ls-open-app' "  no 'Open in the Hereabouts app' while app_link is off"
 	fi
+	# The web server's config cache takes a few seconds to see a value set by occ
 	occ config:app:set hereabouts app_link --value=true --type=boolean >/dev/null
+	for i in $(seq 15); do
+		curl -s "$APP/join/$TOKEN" | grep -qF 'ls-open-app' && break
+		sleep 2
+	done
 	if check 200 "invite page with app_link on" "$APP/join/$TOKEN"; then
 		contains 'ls-open-app' "  'Open in the Hereabouts app' is there"
 	fi
@@ -108,8 +126,31 @@ run_one() {
 	fi
 	check 403 "someone who isn't sharing can't see the group" "$APP/guest/$TOKEN/positions?name=Nobody"
 
-	# Second user joins
-	check 200 "bob accepts the invite" "${BOB[@]}" -X POST "$APP/join/$TOKEN/accept"
+	# Second user joins in the browser: logged in through the login form, so
+	# the session cookie goes along with every request. Without Nextcloud's
+	# CSRF token, a request must be refused: that's what a request another
+	# website makes the browser send looks like.
+	local JAR="$TMP/bob-$v.cookies" RT
+	local WEB=(-c "$JAR" -b "$JAR")
+	rm -f "$JAR"
+	curl -s -o "$TMP/body" "${WEB[@]}" "$B/index.php/login"
+	RT=$(requesttoken)
+	# (Nextcloud refuses a login POST without the Origin header a browser sends)
+	curl -s -o /dev/null "${WEB[@]}" -H "Origin: $B" -X POST --data-urlencode user=bob --data-urlencode "password=$BOB_PASS" --data-urlencode "requesttoken=$RT" "$B/index.php/login"
+	if check 200 "bob logs in through the login form" "${WEB[@]}" "$APP/api/groups"; then
+		if check 200 "bob opens the invite page" "${WEB[@]}" "$APP/join/$TOKEN"; then
+			RT=$(requesttoken)
+			if [ -n "$RT" ]; then ok "  the page has a CSRF token for the Join button"; else fail "  the invite page has no CSRF token"; fi
+			check 412 "another website can't make bob join (cookie, no token)" "${WEB[@]}" -X POST "$APP/join/$TOKEN/accept"
+			check 200 "bob joins from the invite page (cookie + token)" "${WEB[@]}" -H "requesttoken: $RT" -X POST "$APP/join/$TOKEN/accept"
+			check 412 "another website can't hide bob's position (cookie, no token)" "${WEB[@]}" -X POST "$APP/group/$GID/visibility?visible=1"
+			check 412 "another website can't post a position for bob (cookie, no token)" "${WEB[@]}" -X POST -d lat=1 -d lon=1 "$APP/position"
+			check 200 "bob's own page can change his visibility (cookie + token)" "${WEB[@]}" -H "requesttoken: $RT" -X POST "$APP/group/$GID/visibility?visible=1"
+		fi
+	fi
+
+	# Second user joins with the companion app (app password, OCS-APIRequest header)
+	check 200 "bob accepts the invite (companion app)" "${BOB[@]}" -X POST "$APP/join/$TOKEN/accept"
 	local GUEST_ID=null
 	if check 200 "admin asks for the group's positions" "${ADMIN[@]}" "$APP/group/$GID/positions"; then
 		json 'any(.[]; .userId == "bob")' "  bob is a member"
