@@ -14,7 +14,7 @@
 Hereabouts keeps no location history, only each person's latest position.
 
 The map tiles are loaded from OpenStreetMap.]]></description>
-    <version>0.1.6</version>
+    <version>0.2.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author>Jannes Klee</author>
     <namespace>Hereabouts</namespace>

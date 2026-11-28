@@ -1,0 +1,51 @@
+# Fresh Nextcloud 33, 34 and 35 to check that Hereabouts works on every
+# version appinfo/info.xml claims. Separate from docker-compose.dev.yml: its
+# own project name, containers, volumes and ports. The app is mounted
+# read-only. Build the JS first (npm run build).
+#
+#   docker compose -f docker-compose.compat.yml up -d
+#   scripts/compat-test.sh                                # smoke test, all three
+#   docker compose -f docker-compose.compat.yml down -v   # remove them again
+#
+# Browser: http://localhost:8033, :8034, :8035 (admin / admin123)
+
+name: hereabouts-compat
+
+x-env: &env
+  SQLITE_DATABASE: nextcloud
+  NEXTCLOUD_ADMIN_USER: admin
+  NEXTCLOUD_ADMIN_PASSWORD: admin123
+  NEXTCLOUD_TRUSTED_DOMAINS: localhost
+
+services:
+  nc33:
+    image: nextcloud:33-apache
+    container_name: hereabouts-nc33
+    ports: ["8033:80"]
+    environment: *env
+    volumes:
+      - .:/var/www/html/custom_apps/hereabouts:ro
+      - nc33:/var/www/html
+
+  nc34:
+    image: nextcloud:34-apache
+    container_name: hereabouts-nc34
+    ports: ["8034:80"]
+    environment: *env
+    volumes:
+      - .:/var/www/html/custom_apps/hereabouts:ro
+      - nc34:/var/www/html
+
+  nc35:
+    image: nextcloud:35-apache
+    container_name: hereabouts-nc35
+    ports: ["8035:80"]
+    environment: *env
+    volumes:
+      - .:/var/www/html/custom_apps/hereabouts:ro
+      - nc35:/var/www/html
+
+volumes:
+  nc33:
+  nc34:
+  nc35:

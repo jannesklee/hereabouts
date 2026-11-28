@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.6 – unreleased
+## 0.2.0 – unreleased
+
+First release in the Nextcloud App Store.
 
 ### Added
 - Link previews in chat apps (WhatsApp, Signal, Telegram, ...): group invites and share links each get their own title, text and image
