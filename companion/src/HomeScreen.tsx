@@ -16,7 +16,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Location from 'expo-location';
+import { requestBackgroundPermission, requestForegroundPermission } from './backgroundLocation';
 import {
   type AppConfig,
   type GuestLink,
@@ -302,9 +302,7 @@ export default function HomeScreen({
   async function ensureSharing(): Promise<boolean> {
     if (sharing) return true;
 
-    const { status: fg } =
-      await Location.requestForegroundPermissionsAsync();
-    if (fg !== 'granted') {
+    if (!(await requestForegroundPermission())) {
       Alert.alert(
         'Permission needed',
         'Location permission is required to share your position.',
@@ -312,9 +310,7 @@ export default function HomeScreen({
       return false;
     }
 
-    const { status: bg } =
-      await Location.requestBackgroundPermissionsAsync();
-    if (bg !== 'granted') {
+    if (!(await requestBackgroundPermission())) {
       Alert.alert(
         'Background location needed',
         'Allow "Always" location access so Hereabouts keeps sharing when the screen is off.',

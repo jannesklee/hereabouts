@@ -116,7 +116,7 @@ Guest mode supports joining multiple groups at once (`config.guestLinks` array i
 1. Get the group token from the `api/groups` call above (or from the "Invite link" the web app shows).
 2. If the app isn't already in guest mode, reset it to the setup screen first. The in-app gear icon overlaps the Expo dev client's floating "Tools" bubble and taps land on the wrong one — instead of fighting that overlap, just clear the app's stored config directly:
    ```bash
-   adb shell pm clear com.hereabouts.companion
+   adb shell pm clear de.jannesklee.hereabouts
    ```
    (this also resets granted permissions — you'll need to re-grant location access, see §6)
    Relaunch (see §2's reconnect snippet) and pick the "Invite link" tab.

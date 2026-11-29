@@ -1,13 +1,18 @@
-import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import * as SecureStore from 'expo-secure-store';
 import { sendPosition, sendGuestPosition, type GuestSendResult } from './api';
+import {
+  hasStartedLocationUpdates,
+  startLocationUpdates,
+  stopLocationUpdates,
+} from './backgroundLocation';
 import { type AppConfig, type GuestLink, normalizeConfig, updateStoredGuestLinks } from './config';
+import type { LocationObject } from './locationTypes';
 
 export const LOCATION_TASK = 'hereabouts-background-location';
 
 interface LocationTaskData {
-  locations: Location.LocationObject[];
+  locations: LocationObject[];
 }
 
 // Must be defined at module level (top-level call, outside React components).
@@ -56,13 +61,9 @@ TaskManager.defineTask(
 );
 
 export async function startSharing(): Promise<void> {
-  await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-    accuracy: Location.Accuracy.High,
+  await startLocationUpdates(LOCATION_TASK, {
     timeInterval: 5000,   // aim for 5-second updates
     distanceInterval: 0,  // update regardless of movement
-    pausesUpdatesAutomatically: false,
-    activityType: Location.ActivityType.Other,
-    showsBackgroundLocationIndicator: true, // iOS blue pill
     foregroundService: {
       notificationTitle: 'Hereabouts',
       notificationBody: 'Sharing your location…',
@@ -72,14 +73,14 @@ export async function startSharing(): Promise<void> {
 }
 
 export async function stopSharing(): Promise<void> {
-  const running = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK);
+  const running = await hasStartedLocationUpdates(LOCATION_TASK);
   if (running) {
-    await Location.stopLocationUpdatesAsync(LOCATION_TASK);
+    await stopLocationUpdates(LOCATION_TASK);
   }
 }
 
 export function isSharing(): Promise<boolean> {
-  return Location.hasStartedLocationUpdatesAsync(LOCATION_TASK);
+  return hasStartedLocationUpdates(LOCATION_TASK);
 }
 
 /**

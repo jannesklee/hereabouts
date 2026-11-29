@@ -12,7 +12,7 @@
       "android"
     ],
     "ios": {
-      "bundleIdentifier": "com.hereabouts.companion",
+      "bundleIdentifier": "de.jannesklee.hereabouts",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Hereabouts needs your location to share it with others.",
         "NSLocationAlwaysUsageDescription": "Hereabouts needs your location in the background to continuously share it.",
@@ -24,7 +24,8 @@
       }
     },
     "android": {
-      "package": "com.hereabouts.companion",
+      "package": "de.jannesklee.hereabouts",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
@@ -40,16 +41,6 @@
       ]
     },
     "plugins": [
-      [
-        "expo-location",
-        {
-          "locationAlwaysAndWhenInUsePermission": "Hereabouts needs your location in the background to continuously share it.",
-          "locationAlwaysPermission": "Hereabouts needs your location in the background to continuously share it.",
-          "locationWhenInUsePermission": "Hereabouts needs your location to share it with others.",
-          "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true
-        }
-      ],
       "expo-secure-store",
       "./plugins/withNetworkSecurityConfig",
       "@maplibre/maplibre-react-native",

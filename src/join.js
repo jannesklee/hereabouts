@@ -50,7 +50,7 @@ import GuestLive from './GuestLive.vue'
 			return
 		}
 		link.href = 'intent://join?url=' + encodeURIComponent(inviteUrl)
-			+ '#Intent;scheme=hereabouts;package=com.hereabouts.companion;'
+			+ '#Intent;scheme=hereabouts;package=de.jannesklee.hereabouts;'
 			+ 'S.browser_fallback_url=' + encodeURIComponent(inviteUrl + '?app=missing') + ';end'
 		link.hidden = false
 	}

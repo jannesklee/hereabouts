@@ -1,0 +1,16 @@
+// Background location without Google Play services, see HereaboutsLocationModule.kt
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'de.jannesklee.hereabouts'
+version = '1.0.0'
+
+android {
+  namespace "de.jannesklee.hereabouts.location"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
