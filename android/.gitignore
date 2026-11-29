@@ -1,0 +1,8 @@
+# Gradle and Android Studio output
+/.gradle/
+/.kotlin/
+/build/
+/app/build/
+/local.properties
+/.idea/
+*.iml

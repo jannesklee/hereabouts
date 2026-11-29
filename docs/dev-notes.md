@@ -221,3 +221,17 @@ Since 0.1.6, `GET /guest/{token}/positions` answers only for an active guest and
 - Right after `occ app:enable`, the app's URLs answer a plain Nextcloud 404 page for a few seconds, and `nextcloud.log` stays empty. Apache's APCu cache still has the old app list, and occ (CLI, its own APCu) can't clear it. Enabling in the web UI doesn't have this.
 - `occ config:app:set` likewise reaches the web server only after a few seconds ("stored ... in fast cache").
 - A login POST to `/index.php/login` without an `Origin` header fails with `loginErrors: ["invalidOrigin"]` (base64 JSON in `initial-state-core-loginErrors` on the login page it redirects to). Browsers always send it; curl needs `-H "Origin: <base url>"`.
+
+## Native Android app: build setup and emulator login (2026-11-29)
+
+**Compose needs compileSdk 37.2.** Compose BOM 2026.11.01 (material3 1.5, foundation 1.13) refuses to build against anything older (`checkDebugAarMetadata`: "requires ... version 37.1 or later"). A plain `compileSdk = 37` means 37.0; the minor version needs AGP's DSL: `compileSdk { version = release(37) { minorApiLevel = 2 } }`, plus `sdkmanager "platforms;android-37.2"`. This only changes which APIs the code can see; minSdk stays 26 and targetSdk 36.
+
+**AGP 9 builds Kotlin itself.** `android/` applies only `com.android.application` and `org.jetbrains.kotlin.plugin.compose`, no `org.jetbrains.kotlin.android`. Kotlin's JVM target follows `compileOptions`.
+
+**sdkmanager lists packages with `/` now** (`system-images/android-36/default/x86_64`), so grepping for the old `;` form finds nothing. Installing still takes `"platforms;android-37.2"`.
+
+**Dev container recreated = Hereabouts disabled.** After the dev container was renamed (`sopdet-dev` → `hereabouts-dev`) and `docker compose up` recreated it, the app was in `occ app:list` under "Disabled" and every app URL answered a plain 404 page. `occ app:enable hereabouts` fixes it; admin then has no groups until the web page or `POST /groups?name=...` creates one.
+
+**Browser login from the emulator needs `adb reverse tcp:8080 tcp:8080`.** The dev server has `overwritehost=localhost:8080`, so Login Flow v2 hands out `http://localhost:8080/login/v2/flow/...` and `.../poll`, even when the app started at `http://10.0.2.2:8080`. The emulator's own localhost only reaches the computer through `adb reverse`. Only debug builds may use plain HTTP to 10.0.2.2/localhost (`app/src/debug/res/xml/network_security_config.xml`); a release build shows "Couldn't reach the server." against the dev server.
+
+**Compose's secure text field shows the password to accessibility tools.** `OutlinedSecureTextField` marks the field `password="true"`, but `uiautomator dump` shows the typed text in plain form, where Android's classic `EditText` gives dots. Compose's own behaviour; noted, not changed.

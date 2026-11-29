@@ -1,0 +1,25 @@
+# All versions in one place. Every library here is free software, from
+# Google's Maven repository or Maven Central (see settings.gradle.kts).
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+composeBom = "2026.11.01"
+activityCompose = "1.13.0"
+coroutines = "1.11.0"
+junit = "4.13.2"
+orgJson = "20260814"
+
+[libraries]
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+# Tests only, not part of the app
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+# Android has org.json built in, but not in plain JVM unit tests
+json = { group = "org.json", name = "json", version.ref = "orgJson" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

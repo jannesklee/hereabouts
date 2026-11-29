@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Hereabouts</string>
+
+    <!-- Setup -->
+    <string name="setup_subtitle">Connect to your Nextcloud</string>
+    <string name="server_url">Server URL</string>
+    <string name="server_url_hint">The address you open Nextcloud with in your browser</string>
+    <string name="dev_emulator_hint">Testing from the Android emulator? Use 10.0.2.2, not localhost: the emulator can\'t reach the computer\'s own localhost.</string>
+    <string name="username">Username</string>
+    <string name="app_password">App password</string>
+    <string name="app_password_hint">Nextcloud → Personal settings → Security → Devices &amp; sessions</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="log_in">Log in</string>
+    <string name="log_in_with_nextcloud">Log in with Nextcloud</string>
+    <string name="use_app_password_instead">Use an app password instead</string>
+    <string name="use_browser_instead">Log in with the browser instead</string>
+    <string name="waiting_title">Waiting for you to grant access…</string>
+    <string name="waiting_text">Log in to your Nextcloud in the browser and tap \"Grant access\". Then come back to this app.</string>
+    <string name="open_login_again">Open login page again</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_no_nextcloud">Couldn\'t reach a Nextcloud server at %1$s. Check the address.</string>
+    <string name="error_login_expired">The login request expired. Tap \"Log in with Nextcloud\" to try again.</string>
+    <string name="error_no_hereabouts">You\'re logged in, but Hereabouts didn\'t answer on this server. Is the Hereabouts app enabled there?</string>
+    <string name="error_app_password">Couldn\'t connect. Check the server URL, username and app password.</string>
+    <string name="error_no_browser">Couldn\'t open the browser for the login page.</string>
+
+    <!-- Home -->
+    <string name="logged_in_as">Logged in as %1$s on %2$s</string>
+    <string name="groups">Groups</string>
+    <string name="server_unreachable">Couldn\'t reach the server.</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading…</string>
+    <plurals name="group_count">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
+    <string name="switch_account">Switch account</string>
+</resources>

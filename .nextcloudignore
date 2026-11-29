@@ -7,6 +7,9 @@ node_modules/
 # Companion app — separate React Native app, not part of the Nextcloud app
 companion/
 
+# Native Android app — separate app, not part of the Nextcloud app
+android/
+
 # Local tooling / editor state
 .claude/
 .expo/

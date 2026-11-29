@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "package": "de.jannesklee.hereabouts",
+      "package": "com.hereabouts.companion",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
