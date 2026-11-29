@@ -24,6 +24,13 @@ class MainActivity : ComponentActivity() {
             HereaboutsTheme { AppRoot(app) }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Sharing should be on but Android stopped it (or a restart of the
+        // phone couldn't start it): the open app may start it again
+        (application as HereaboutsApp).sharing.resumeIfWanted()
+    }
 }
 
 /** Setup until there's a working login, then the home screen. */
@@ -34,7 +41,7 @@ private fun AppRoot(app: HereaboutsApp) {
     val current = config
 
     if (current != null && current.isValid && !switchingAccount) {
-        HomeScreen(current, onSwitchAccount = { switchingAccount = true })
+        HomeScreen(app.sharing, current, onSwitchAccount = { switchingAccount = true })
     } else {
         val cancel = if (current?.isValid == true) {
             {

@@ -32,9 +32,26 @@
     <string name="server_unreachable">Couldn\'t reach the server.</string>
     <string name="retry">Retry</string>
     <string name="loading">Loading…</string>
-    <plurals name="group_count">
-        <item quantity="one">%d group</item>
-        <item quantity="other">%d groups</item>
-    </plurals>
     <string name="switch_account">Switch account</string>
+    <string name="switch_account_stops_sharing">Sharing stops while you change the account.</string>
+    <string name="continue_">Continue</string>
+    <string name="share_here">Share my location here</string>
+
+    <!-- Sharing -->
+    <string name="channel_sharing">Location sharing</string>
+    <string name="sharing_notification">Sharing your location…</string>
+    <string name="sharing_on">Sharing location</string>
+    <string name="sharing_off">Not sharing</string>
+    <string name="sharing_off_hint">Turn on a group to start sharing.</string>
+    <string name="sharing_off_but_visible">You\'re visible in a group, but this phone isn\'t sharing.</string>
+    <string name="start_sharing">Start sharing</string>
+    <string name="sharing_waiting">Waiting for your location…</string>
+    <string name="sharing_last_sent">Last position sent at %1$s</string>
+    <string name="sharing_error_offline">Couldn\'t send the last position: no connection to the server.</string>
+    <string name="sharing_error_http">Couldn\'t send the last position: the server answered %1$d.</string>
+    <string name="permission_needed_title">Permission needed</string>
+    <string name="permission_needed_text">Location access is needed to share your position.</string>
+    <string name="background_needed_title">Background location needed</string>
+    <string name="background_needed_text">Allow location access \"All the time\" so Hereabouts keeps sharing when the screen is off.</string>
+    <string name="open_settings">Open settings</string>
 </resources>

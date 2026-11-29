@@ -11,6 +11,17 @@ Progress:
   or server readable in the file); `scripts/fdroid-scan.sh` reports 0
   problems; release APK 1.3 MB without the map. The home screen is a
   stand-in that lists the groups.
+- **Milestone 2 done (2026-11-29):** background sharing with an account.
+  Tested on the Pixel 4 emulator (Android 17, with Google) and on one
+  without Google services (Android 16, only GPS, no network location):
+  permission steps incl. refusals, positions reach the server, 30-second
+  heartbeat, app swiped away, restart of the phone, app update, stop when
+  the last group is switched off. Release APK 1.4 MB, scanner 0 problems.
+  The home screen is still a stand-in (status card, one switch per group).
+  To check later: battery use. The app asks for high accuracy (GPS) every
+  5 seconds, because "balanced" gives nothing on phones without Google
+  services (see `docs/dev-notes.md`); the React Native app with Google's
+  location used "balanced".
 
 ## Goal
 

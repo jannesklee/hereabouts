@@ -58,7 +58,58 @@ class AccountApi(private val config: AppConfig) {
         val groups = response.jsonObject()?.optJSONArray("groups") ?: return null
         return (0 until groups.length()).map { parseGroup(groups.getJSONObject(it)) }
     }
+
+    /**
+     * Sends the user's position. Returns the HTTP status, or 0 when the server
+     * couldn't be reached at all.
+     */
+    suspend fun sendPosition(position: Position): Int {
+        val body = JSONObject()
+            .put("lat", position.lat)
+            .put("lon", position.lon)
+            .put("acc", position.acc ?: JSONObject.NULL)
+            .put("alt", position.alt ?: JSONObject.NULL)
+            .put("speed", position.speed ?: JSONObject.NULL)
+            .put("bearing", position.bearing ?: JSONObject.NULL)
+        return try {
+            val response = httpRequest(
+                url("/position"),
+                method = "POST",
+                headers = headers + ("Content-Type" to "application/json"),
+                body = body.toString(),
+            )
+            if (!response.ok) Log.w(TAG, "sendPosition: HTTP ${response.status}")
+            response.status
+        } catch (e: Exception) {
+            Log.w(TAG, "sendPosition failed", e)
+            0
+        }
+    }
+
+    /** Shows or hides the user's position in one group. */
+    suspend fun setGroupVisibility(groupId: Int, visible: Boolean): Boolean = try {
+        val response = httpRequest(
+            url("/group/$groupId/visibility?visible=${if (visible) "1" else "0"}"),
+            method = "POST",
+            headers = headers,
+        )
+        if (!response.ok) Log.w(TAG, "setGroupVisibility: HTTP ${response.status}")
+        response.ok
+    } catch (e: Exception) {
+        Log.w(TAG, "setGroupVisibility failed", e)
+        false
+    }
 }
+
+/** One position as the server takes it; values the phone doesn't know stay null. */
+data class Position(
+    val lat: Double,
+    val lon: Double,
+    val acc: Float? = null,
+    val alt: Double? = null,
+    val speed: Float? = null,
+    val bearing: Float? = null,
+)
 
 internal fun parseGroup(o: JSONObject) = Group(
     id = o.getInt("id"),
