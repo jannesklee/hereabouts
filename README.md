@@ -52,6 +52,10 @@ Access at http://localhost:8080 (admin / admin123). See `docs/manual-testing.md`
 
 **Browser (PWA):** log into your Nextcloud instance and navigate to Hereabouts — Android (Chrome) and iOS (Safari) will offer an install-to-home-screen prompt automatically; other browsers have an "Add to Home Screen" option in the menu. Good for quick, foreground sharing.
 
+## Android app (not yet released)
+
+A native Android app lives in `android/` (Kotlin, Jetpack Compose, MapLibre), meant for F-Droid: no Google services, works on phones without them. Same two modes as the companion app below (Nextcloud account or guest with invite links), background sharing, groups, map, share links. It is meant to replace the React Native companion on Android. Build: see `CLAUDE.md`; F-Droid release: `docs/fdroid-release.md`.
+
 ## Companion app (not yet released)
 
 A native Android/iOS app lives in `companion/` (React Native + Expo), for reliable background sharing that a browser tab can't provide. It supports two modes, chosen at setup:

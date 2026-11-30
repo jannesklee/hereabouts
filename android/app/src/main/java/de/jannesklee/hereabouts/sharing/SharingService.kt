@@ -21,13 +21,20 @@ import de.jannesklee.hereabouts.HereaboutsApp
 import de.jannesklee.hereabouts.MainActivity
 import de.jannesklee.hereabouts.R
 import de.jannesklee.hereabouts.data.AuthMode
+import de.jannesklee.hereabouts.data.EndReason
+import de.jannesklee.hereabouts.data.GuestLink
 import de.jannesklee.hereabouts.net.AccountApi
+import de.jannesklee.hereabouts.net.GuestApi
+import de.jannesklee.hereabouts.net.GuestSendResult
 import de.jannesklee.hereabouts.net.Position
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -164,10 +171,35 @@ class SharingService : Service() {
         for (location in toSend) {
             lastAttempt = SystemClock.elapsedRealtime()
             val config = app.configStore.config.value ?: continue
-            // Guest links follow in milestone 4
-            if (config.mode != AuthMode.NEXTCLOUD) continue
-            app.sharing.reportSend(AccountApi(config).sendPosition(location.toPosition()))
+            val position = location.toPosition()
+            when (config.mode) {
+                AuthMode.NEXTCLOUD -> app.sharing.reportSend(AccountApi(config).sendPosition(position))
+                AuthMode.GUEST -> sendToGuestLinks(config.guestLinks.filter { it.enabled && it.ended == null }, position)
+            }
         }
+    }
+
+    /**
+     * One update per switched-on guest link, at the same time. Links the
+     * server ended (owner removed this guest, group deleted) are switched
+     * off and marked, instead of sending into them forever; sharing stops
+     * when no link is left. A rejoin request ends once the server accepted
+     * it, so a later removal isn't undone by accident.
+     */
+    private suspend fun sendToGuestLinks(links: List<GuestLink>, position: Position) {
+        if (links.isEmpty()) return
+        val results = coroutineScope {
+            links.map { link -> async { link.token to GuestApi.sendPosition(link, position) } }.awaitAll()
+        }.toMap()
+        // The status line shows success if any group got the update
+        val statuses = results.values.map { it.second }
+        app.sharing.reportSend(statuses.firstOrNull { it in 200..299 } ?: statuses.last())
+
+        val outcome = links.associate { (it.token to it.name) to results.getValue(it.token).first }
+        val current = app.configStore.config.value?.guestLinks.orEmpty()
+        if (applyGuestResults(current, outcome) == current) return
+        val updated = app.configStore.update { it.copy(guestLinks = applyGuestResults(it.guestLinks, outcome)) }
+        if (updated?.guestLinks?.none { it.enabled } != false) app.sharing.stop()
     }
 
     /**
@@ -250,3 +282,20 @@ private fun Location.toPosition() = Position(
     speed = if (hasSpeed()) speed else null,
     bearing = if (hasBearing()) bearing else null,
 )
+
+/**
+ * What the server's answers to one round of guest updates change, keyed by
+ * (invite token, guest name): links the server ended (owner removed this
+ * guest, group deleted) are switched off and marked, and an accepted rejoin
+ * is done. A link joined again under another name in the meantime is left
+ * alone.
+ */
+internal fun applyGuestResults(links: List<GuestLink>, results: Map<Pair<String, String>, GuestSendResult>): List<GuestLink> =
+    links.map { link ->
+        when (results[link.token to link.name]) {
+            GuestSendResult.REMOVED -> link.copy(enabled = false, ended = EndReason.REMOVED, rejoin = false)
+            GuestSendResult.GONE -> link.copy(enabled = false, ended = EndReason.GONE, rejoin = false)
+            GuestSendResult.OK -> if (link.rejoin) link.copy(rejoin = false) else link
+            GuestSendResult.FAILED, null -> link
+        }
+    }

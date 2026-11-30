@@ -3,7 +3,8 @@
 // in this module. Changes: the locations come from Android's LocationManager
 // instead of Google Play services' FusedLocationProviderClient; no deferred
 // batching (Hereabouts never used it); the foreground service is started
-// with its texts in the intent instead of being bound.
+// with its texts in the intent instead of being bound; high accuracy on
+// Android 12+ (GPS), also without Google services.
 package de.jannesklee.hereabouts.location
 
 import android.app.PendingIntent
@@ -13,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.location.Location
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.Build
 import android.os.Bundle
 import android.os.PersistableBundle
@@ -117,7 +119,19 @@ class LocationManagerTaskConsumer(context: Context, taskManagerUtils: TaskManage
     }
     for (provider in providers) {
       try {
-        manager.requestLocationUpdates(provider, interval, distance, intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          // High accuracy: the older call below asks for "balanced", with
+          // which the fused provider leaves GPS off and uses network location
+          // only. Phones without Google services often have no network
+          // location, so they'd get nothing.
+          val request = LocationRequest.Builder(interval)
+            .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
+            .setMinUpdateDistanceMeters(distance)
+            .build()
+          manager.requestLocationUpdates(provider, request, intent)
+        } else {
+          manager.requestLocationUpdates(provider, interval, distance, intent)
+        }
       } catch (e: SecurityException) {
         Log.w(TAG, "Location permission is missing", e)
       } catch (e: IllegalArgumentException) {

@@ -9,6 +9,8 @@ companion/
 
 # Native Android app — separate app, not part of the Nextcloud app
 android/
+# Its F-Droid store texts and screenshots (F-Droid only looks at the repo root)
+fastlane/
 
 # Local tooling / editor state
 .claude/

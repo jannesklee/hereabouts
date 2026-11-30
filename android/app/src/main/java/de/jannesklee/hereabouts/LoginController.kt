@@ -3,15 +3,16 @@ package de.jannesklee.hereabouts
 import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
-import android.net.Uri
 import de.jannesklee.hereabouts.data.AppConfig
 import de.jannesklee.hereabouts.data.AuthMode
 import de.jannesklee.hereabouts.data.ConfigStore
 import de.jannesklee.hereabouts.net.AccountApi
 import de.jannesklee.hereabouts.net.LoginFlow
 import de.jannesklee.hereabouts.net.withScheme
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -59,6 +60,8 @@ class LoginController(
         job = scope.launch {
             val pending = try {
                 LoginFlow.start(server)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Login flow start failed", e)
                 fail(app.getString(R.string.error_no_nextcloud, server))
@@ -75,6 +78,8 @@ class LoginController(
                 }
                 val credentials = try {
                     LoginFlow.poll(pending)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     // Short network drops while the user is in the browser are expected
                     Log.w(TAG, "Login poll failed", e)

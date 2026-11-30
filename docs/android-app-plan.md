@@ -22,6 +22,42 @@ Progress:
   5 seconds, because "balanced" gives nothing on phones without Google
   services (see `docs/dev-notes.md`); the React Native app with Google's
   location used "balanced".
+- **Milestone 3 done (2026-11-29):** groups, map, group settings, creating
+  and joining groups, share links. Tested on both emulators against the dev
+  server, also as a shrunk release build and in landscape: open a group's
+  map (everyone in view, follow a person from the chip or marker, the map
+  follows them as they move), nickname, invite link through Android's share
+  menu, remove a member, leave a group, create and delete a group, join by
+  pasting an invite link, create and stop a share link. The map uses
+  MapLibre 13.8.0 (OpenGL build). The markers show initials like the React
+  Native app, not profile pictures. One APK per processor type is about
+  12.5 MB.
+- **Milestone 4 done (2026-11-29):** guest mode and invites from the web
+  page. Tested on the Google-free emulator against the dev server, also as
+  a shrunk release build: open an invite from the web page's link (guest
+  form filled in), join as a guest and share, see the others on the map,
+  get removed by the owner (the map closes, the group says "The group owner
+  removed you", sharing stops), join again, a second group, switching one
+  group off, the owner deletes a group, taking an ended group off the list.
+  With an account: an invite to a group you're in opens its map, a new one
+  asks first ("Bob invited you…"), one for another server offers the
+  browser. The React Native module now also asks for high accuracy (GPS).
+- **Milestone 5, my part done (2026-11-29):** compared screen by screen
+  with the React Native app on the same emulator: same layout, texts and
+  icon; the colours now match too (white cards, Nextcloud blue, no Material
+  purple). Dark mode is new: the React Native app is light only. Checked
+  with larger text (1.3×). Left for you: use it on your phone instead of
+  the React Native app and decide whether it replaces it on Android.
+  Differences on purpose: groups come before share links, and markers show
+  initials, not profile pictures.
+- **Milestone 6 done (2026-11-29), not released:** recipe draft
+  `docs/fdroid/de.jannesklee.hereabouts.yml` (passes `fdroid lint`, category
+  "Location Tracker & Sharer"), store texts, icon and four screenshots in
+  `fastlane/` at the repo root, one APK per processor type (about 13 MB
+  each), `scripts/fdroid-test-build.sh` (F-Droid's build of the arm64 APK
+  succeeds; the scanner only removes the Gradle wrapper jar, also over the
+  React Native companion), `docs/fdroid-release.md` with the release steps.
+  Open: the first version number (0.1.0 is a placeholder).
 
 ## Goal
 
@@ -97,12 +133,12 @@ app needs about 630 npm packages.
 | For | Uses | Licence | Why |
 |---|---|---|---|
 | Screens | Jetpack Compose + Material 3 (AndroidX) | Apache-2.0 | Android's standard toolkit for new apps, less code than the older XML layouts |
-| Map | MapLibre Android | BSD-2-Clause | Same map engine as the web app and the React Native app, no API key, OSM tiles as now. Biggest part of the app |
+| Map | MapLibre Android (OpenGL build) | BSD-2-Clause | Same map engine as the web app and the React Native app, no API key, OSM tiles as now. Biggest part of the app. Brings OkHttp, Okio, Gson and Timber along (Apache-2.0, Maven Central), which it uses for tiles and logging |
 | Background work | kotlinx-coroutines | Apache-2.0 | Comes with Compose anyway |
 | Server requests | `HttpURLConnection` + `org.json` | part of Android | About 15 requests; no library needed |
 | Login storage | Android Keystore + SharedPreferences | part of Android | The app password is encrypted with a key that never leaves the phone (`androidx.security-crypto` is deprecated, so not that) |
 | Location | `LocationManager` | part of Android | Android's own "fused" provider on Android 12+, otherwise GPS + network location. No Google Play services |
-| Avatars | own small loader + `LruCache` | part of Android | No image library needed for one avatar size |
+| Avatars | initials drawn by the app | part of Android | Like the React Native app; profile pictures could come later |
 | Tests | JUnit 4 | EPL-1.0 | Only for unit tests, not in the app |
 
 Not used: Google Play services, Firebase, analytics, crash reporting,

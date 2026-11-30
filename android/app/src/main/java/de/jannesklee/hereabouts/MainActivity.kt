@@ -1,5 +1,6 @@
 package de.jannesklee.hereabouts
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -11,6 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import de.jannesklee.hereabouts.data.AppConfig
+import de.jannesklee.hereabouts.data.AuthMode
+import de.jannesklee.hereabouts.data.GuestLink
+import de.jannesklee.hereabouts.net.GuestApi
+import de.jannesklee.hereabouts.net.inviteFromAppLink
+import de.jannesklee.hereabouts.net.parseInviteUrl
+import de.jannesklee.hereabouts.sharing.Sharing
+import de.jannesklee.hereabouts.ui.GuestHomeScreen
 import de.jannesklee.hereabouts.ui.HereaboutsTheme
 import de.jannesklee.hereabouts.ui.HomeScreen
 import de.jannesklee.hereabouts.ui.SetupScreen
@@ -20,9 +29,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as HereaboutsApp
+        // Not again when the activity is recreated (e.g. turning the phone)
+        if (savedInstanceState == null) takeInvite(intent)
         setContent {
             HereaboutsTheme { AppRoot(app) }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeInvite(intent)
+    }
+
+    private fun takeInvite(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        inviteFromAppLink(intent.dataString)?.let { (application as HereaboutsApp).pendingInvite.value = it }
     }
 
     override fun onResume() {
@@ -33,20 +54,41 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Setup until there's a working login, then the home screen. */
+/** Setup until there's a working login (or guest link), then the home screen. */
 @Composable
 private fun AppRoot(app: HereaboutsApp) {
     val config by app.configStore.config.collectAsState()
+    val pendingInvite by app.pendingInvite.collectAsState()
     var switchingAccount by rememberSaveable { mutableStateOf(false) }
+    // Sharing pauses while the setup is open; going back without a new setup resumes it
+    var resumeOnCancel by rememberSaveable { mutableStateOf(false) }
+    val openSetup = {
+        resumeOnCancel = app.sharing.runningFlow.value
+        app.sharing.stop()
+        switchingAccount = true
+    }
+    // Set after joining as a guest in the setup: the home screen starts sharing
+    var startGuestSharing by rememberSaveable { mutableStateOf(false) }
     val current = config
 
     if (current != null && current.isValid && !switchingAccount) {
-        HomeScreen(app.sharing, current, onSwitchAccount = { switchingAccount = true })
+        when (current.mode) {
+            AuthMode.NEXTCLOUD -> HomeScreen(app, current, onSwitchAccount = openSetup)
+            AuthMode.GUEST -> GuestHomeScreen(
+                app,
+                current,
+                startSharing = startGuestSharing,
+                onSharingStarted = { startGuestSharing = false },
+                onChangeSetup = openSetup,
+            )
+        }
     } else {
         val cancel = if (current?.isValid == true) {
             {
                 app.login.cancel()
                 switchingAccount = false
+                if (resumeOnCancel && Sharing.canShare(app)) app.sharing.start()
+                resumeOnCancel = false
             }
         } else {
             null
@@ -55,8 +97,40 @@ private fun AppRoot(app: HereaboutsApp) {
         SetupScreen(
             login = app.login,
             initial = current,
+            pendingInvite = pendingInvite,
             onCancel = cancel,
-            onDone = { switchingAccount = false },
+            onDone = {
+                switchingAccount = false
+                resumeOnCancel = false
+            },
+            onJoinAsGuest = { invite, name, minutes ->
+                val info = GuestApi.fetchGroupInfo(invite.server, invite.token)
+                if (info != null) {
+                    // Replaces an account: one mode at a time
+                    app.configStore.save(
+                        AppConfig(
+                            mode = AuthMode.GUEST,
+                            serverUrl = invite.server,
+                            guestLinks = listOf(
+                                GuestLink(
+                                    token = invite.token,
+                                    server = invite.server,
+                                    name = name,
+                                    groupName = info.name,
+                                    duration = minutes,
+                                    enabled = true,
+                                ),
+                            ),
+                        ),
+                    )
+                    // This invite is done; another one would still be handled
+                    if (pendingInvite?.let { parseInviteUrl(it)?.token } == invite.token) app.pendingInvite.value = null
+                    startGuestSharing = true
+                    switchingAccount = false
+                    resumeOnCancel = false
+                }
+                info != null
+            },
         )
     }
 }

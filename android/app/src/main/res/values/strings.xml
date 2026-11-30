@@ -42,8 +42,10 @@
     <string name="sharing_notification">Sharing your location…</string>
     <string name="sharing_on">Sharing location</string>
     <string name="sharing_off">Not sharing</string>
-    <string name="sharing_off_hint">Turn on a group to start sharing.</string>
-    <string name="sharing_off_but_visible">You\'re visible in a group, but this phone isn\'t sharing.</string>
+    <string name="sharing_off_but_on_guest">A group is switched on, but this phone isn\'t sharing.</string>
+    <string name="sharing_off_hint_guest">Turn on a group or join one below to start sharing.</string>
+    <string name="sharing_off_hint">Turn on a group or create a share link to start sharing.</string>
+    <string name="sharing_off_but_visible">You\'re visible in a group or through a share link, but this phone isn\'t sharing.</string>
     <string name="start_sharing">Start sharing</string>
     <string name="sharing_waiting">Waiting for your location…</string>
     <string name="sharing_last_sent">Last position sent at %1$s</string>
@@ -54,4 +56,123 @@
     <string name="background_needed_title">Background location needed</string>
     <string name="background_needed_text">Allow location access \"All the time\" so Hereabouts keeps sharing when the screen is off.</string>
     <string name="open_settings">Open settings</string>
+    <!-- Groups -->
+    <string name="account">Account</string>
+    <string name="ok">OK</string>
+    <string name="check_connection">Check your connection and try again.</string>
+    <string name="change_failed">Couldn\'t change that</string>
+    <string name="groups_note">Everyone in a group can see each other\'s location.</string>
+    <string name="no_groups_title">No groups yet</string>
+    <string name="no_groups_text">Create a group and send invite links, or paste an invite link from someone else.</string>
+    <string name="join_placeholder">Paste invite link to join</string>
+    <string name="join">Join</string>
+    <string name="new_group_placeholder">New group name</string>
+    <string name="create">Create</string>
+    <string name="open_map_of">Open the map of %1$s</string>
+    <string name="map">Map</string>
+    <string name="invite_people_to">Invite people to %1$s</string>
+    <string name="invite_title">Invite people to \"%1$s\"</string>
+    <string name="invalid_link">Invalid link</string>
+    <string name="invalid_link_text">Paste the full invite link you received.</string>
+    <string name="join_failed">Couldn\'t join</string>
+    <string name="join_failed_text">Check the link and try again.</string>
+    <string name="create_failed">Couldn\'t create the group</string>
+    <string name="group_empty">No one here yet</string>
+    <string name="group_just_you">Just you so far</string>
+    <plurals name="group_nobody_sharing">
+        <item quantity="one">%1$d member · nobody sharing</item>
+        <item quantity="other">%1$d members · nobody sharing</item>
+    </plurals>
+    <string name="group_sharing">%1$d of %2$d sharing · %3$s</string>
+    <string name="no_position">No position</string>
+    <string name="just_now">Just now</string>
+    <string name="minutes_ago">%1$d min ago</string>
+    <string name="hours_ago">%1$d h ago</string>
+    <string name="not_sharing">Not sharing</string>
+
+    <!-- Group map -->
+    <string name="back_to_groups">Back to groups</string>
+    <string name="group_settings">Group settings</string>
+    <string name="map_subtitle_nobody">Nobody sharing right now</string>
+    <string name="map_subtitle_sharing">%1$d of %2$d sharing</string>
+    <string name="map_nobody_sharing">Nobody in this group is sharing right now</string>
+    <string name="osm_attribution" translatable="false">© OpenStreetMap contributors</string>
+    <string name="show_everyone">Show everyone</string>
+    <string name="show_me">Show me</string>
+    <string name="you">You</string>
+    <string name="show_on_map">Show %1$s on the map</string>
+
+    <!-- Group settings -->
+    <string name="nickname_label">Your name for this group</string>
+    <string name="nickname_hint">Only visible to you.</string>
+    <string name="invite_link">Invite link</string>
+    <string name="send_invite_link">Send invite link</string>
+    <string name="members">Members</string>
+    <string name="name_you">%1$s (you)</string>
+    <string name="remove_person">Remove %1$s</string>
+    <string name="remove_member_title">Remove member</string>
+    <string name="remove_member_text">Remove %1$s from this group?</string>
+    <string name="remove">Remove</string>
+    <string name="delete_group">Delete group</string>
+    <string name="delete_group_text">Delete \"%1$s\"? Everyone in it will lose access, including you.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_failed">Couldn\'t delete the group</string>
+    <string name="leave_group">Leave group</string>
+    <string name="leave_group_text">Leave \"%1$s\"? You won\'t see the others anymore, and they won\'t see you. You can join again with the invite link.</string>
+    <string name="leave">Leave</string>
+    <string name="leave_failed">Couldn\'t leave the group</string>
+
+    <!-- Share links -->
+    <string name="share_links">Share my location</string>
+    <string name="share_links_note">A temporary link anyone can open to watch, no account needed.</string>
+    <string name="create_share_link">Create share link</string>
+    <string name="share_create_failed">Couldn\'t create the link</string>
+    <string name="share_link_title">Share your location</string>
+    <string name="active_links">Active links</string>
+    <string name="send_link">Send link</string>
+    <string name="revoke_title">Stop this link?</string>
+    <string name="revoke_text">Anyone who has the link can no longer see where you are.</string>
+    <string name="stop">Stop</string>
+    <string name="no_expiry">No time limit</string>
+    <string name="expired">Expired</string>
+    <string name="expires_in_hours">Expires in %1$d h %2$d min</string>
+    <string name="expires_in_minutes">Expires in %1$d min</string>
+    <!-- Guests -->
+    <string name="setup_subtitle_guest">Join a group with the invite link you got. No account needed.</string>
+    <string name="mode_account">Nextcloud account</string>
+    <string name="mode_invite">Invite link</string>
+    <string name="invite_link_hint">Paste the full join link you received</string>
+    <string name="guest_name">Your name</string>
+    <string name="guest_name_hint">How the others see you in this group</string>
+    <string name="guest_name_placeholder">Your name in this group</string>
+    <string name="share_for">Share for</string>
+    <string name="join_and_share">Join &amp; start sharing</string>
+    <string name="join_another">Join a group</string>
+    <string name="join_group">Join group</string>
+    <string name="invite_failed">Couldn\'t open the invite</string>
+    <string name="invite_failed_text">Couldn\'t open this invite. Check the link and your connection.</string>
+    <string name="already_joined">Already joined</string>
+    <string name="already_joined_text">You\'re already sharing to this group.</string>
+    <string name="guest_groups_note">Paste another invite link to share your location in more than one group.</string>
+    <string name="unnamed_group">Unnamed group</string>
+    <string name="share_as">Share my location as %1$s</string>
+    <string name="turn_on_to_see">Turn on sharing to see the others</string>
+    <string name="ended_removed">The group owner removed you</string>
+    <string name="ended_gone">This group was deleted</string>
+    <string name="no_longer_shared_here">Your location is no longer shared here</string>
+    <string name="remove_from_list">Remove %1$s from the list</string>
+    <string name="leave_named">Leave %1$s</string>
+    <string name="guest_leave_text">Stop sharing your location to \"%1$s\"?</string>
+    <string name="guest_waiting">Waiting for your location. You\'ll see the others as soon as it has been sent.</string>
+    <string name="guest_mode_text">You share as a guest, without a Nextcloud account. Logging in with an account replaces the groups you joined as a guest.</string>
+    <string name="change">Change</string>
+
+    <!-- Invites opened from the web page -->
+    <string name="other_server_title">Invite for another server</string>
+    <string name="other_server_text">This invite is for %1$s, but Hereabouts is logged in to %2$s. You can join it as a guest in the browser instead.</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="join_named">Join \"%1$s\"?</string>
+    <string name="join_unnamed">Join this group?</string>
+    <string name="invited_by">%1$s invited you.</string>
+    <string name="join_explained">You\'ll see everyone in the group on the map. Whether you share your own location there is up to you.</string>
 </resources>

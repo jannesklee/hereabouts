@@ -1,0 +1,24 @@
+Hereabouts shows family and friends on a map in real time, like live location in chat apps or family sharing, but through your own Nextcloud server instead of a big company's.
+
+<b>You need</b> a Nextcloud server with the <a href="https://github.com/jannesklee/hereabouts">Hereabouts app</a> installed, or an invite link from someone who has one.
+
+<b>With a Nextcloud account</b>
+<ul>
+<li>Create groups and invite people with a link. Everyone in a group sees everyone else on the map.</li>
+<li>Decide for each group whether you share your location there.</li>
+<li>Give each group a name that only you see.</li>
+<li>Create a share link for 15 minutes, 1 hour, 4 hours or until you stop it. Whoever has it can watch your location in a browser, no account needed.</li>
+<li>Remove members, leave groups, delete your own groups.</li>
+</ul>
+
+<b>Without an account</b>
+<ul>
+<li>Open an invite link, enter your name and how long you want to share. You see the rest of the group while you share.</li>
+<li>Join several groups, each with its own name and switch.</li>
+</ul>
+
+<b>In the background</b>
+Sharing keeps running when the app is closed and after a restart of the phone, and a notification shows while it's on. The app works without Google services and gets the location from Android itself (GPS).
+
+<b>Privacy</b>
+Positions go only to the Nextcloud server you use. The server keeps only each person's latest position, no history, and hides it after 15 minutes without an update. Map tiles are loaded from OpenStreetMap's servers.

@@ -238,7 +238,7 @@ Since 0.1.6, `GET /guest/{token}/positions` answers only for an active guest and
 
 ## Native Android app: background sharing (2026-11-29)
 
-**`requestLocationUpdates(provider, minTime, minDistance, …)` means "balanced" accuracy.** On Android 12+ the old call reaches the fused provider as `Request[@+5s BALANCED]` (`adb shell dumpsys location`), and with that the fused provider leaves GPS off and uses network location only. On the emulator no position ever arrived (`locations = 0`) despite `adb emu geo fix`. On a phone without Google services there's often no network location at all, so it would get nothing. `SharingService` therefore uses `LocationRequest.Builder(5000).setQuality(QUALITY_HIGH_ACCURACY)` on Android 12+ (shows as `HIGH_ACCURACY` in dumpsys). Confirmed on an emulator without Google services (`system-images;android-36;default;x86_64`, AVD `Hereabouts_NoGoogle_36`): it has only the `gps`, `fused` and `passive` providers, no network location, and positions arrive with high accuracy. The React Native module (`companion/modules/hereabouts-location`, `LocationManagerTaskConsumer.kt`) still uses the old call.
+**`requestLocationUpdates(provider, minTime, minDistance, …)` means "balanced" accuracy.** On Android 12+ the old call reaches the fused provider as `Request[@+5s BALANCED]` (`adb shell dumpsys location`), and with that the fused provider leaves GPS off and uses network location only. On the emulator no position ever arrived (`locations = 0`) despite `adb emu geo fix`. On a phone without Google services there's often no network location at all, so it would get nothing. `SharingService` therefore uses `LocationRequest.Builder(5000).setQuality(QUALITY_HIGH_ACCURACY)` on Android 12+ (shows as `HIGH_ACCURACY` in dumpsys). Confirmed on an emulator without Google services (`system-images;android-36;default;x86_64`, AVD `Hereabouts_NoGoogle_36`): it has only the `gps`, `fused` and `passive` providers, no network location, and positions arrive with high accuracy. The React Native module (`companion/modules/hereabouts-location`, `LocationManagerTaskConsumer.kt`) does the same since 2026-11-29 (before, it used the old call; checked on the Google-free emulator: `HIGH_ACCURACY` in dumpsys, positions arrive).
 
 **`LocationListener` on Android 10 and older:** `onProviderEnabled`, `onProviderDisabled` and `onStatusChanged` are abstract there (default methods only since Android 11), so the listener overrides all three; otherwise Android calls a method the class doesn't have.
 
@@ -247,3 +247,35 @@ Since 0.1.6, `GET /guest/{token}/positions` answers only for an active guest and
 **Two emulators logged in as the same user overwrite each other's position** (one row per user on the server). Stop one with `adb -s <serial> shell am force-stop de.jannesklee.hereabouts` before checking the other; opening the app later resumes sharing.
 
 **Testing on the emulator:** after `adb emu geo fix`, the emulator keeps reporting that position about every 5 s, so the 30-second heartbeat never kicks in. To test it: `adb shell cmd location set-location-enabled false`, wait 45 s, the server's `updatedAt` still moves on every 30 s; `... true` afterwards. Swipe away from recents: `adb shell input keyevent KEYCODE_APP_SWITCH`, then `adb shell input swipe 540 1300 540 150 300`.
+
+## Native Android app: map and group screens (2026-11-29)
+
+**MapLibre's default artifact uses Vulkan since 13.x.** `org.maplibre.gl:android-sdk` 13.8.0 publishes only Vulkan variants (see its `.module` file); the OpenGL ES build is `android-sdk-opengl`. The app uses the OpenGL one, because Vulkan drivers on older phones are unreliable. MapLibre brings OkHttp, Okio, Gson and Timber (all Maven Central) and adds `ACCESS_NETWORK_STATE` (used by its `ConnectivityReceiver`) and `ACCESS_WIFI_STATE` (not used by its Java code); the app's manifest removes the latter with `tools:node="remove"`.
+
+**Map style without glyphs:** the OSM raster style has no font server, so markers can't use text labels. Each marker is a bitmap (circle + initial, drawn with `Canvas`) added to the style as an image and shown by a `SymbolLayer` with `icon-allow-overlap`; `symbol-sort-key` puts the followed person on top. The style has a grey `background` layer so a map without tiles (offline, loading) isn't black.
+
+**Fit to everyone only after layout.** `newLatLngBounds` with the overlay padding gives a wrong view while the map view has no size or the top bar and member strip haven't been measured; on the Pixel 4 emulator only one of two markers was visible. `GroupMap` waits for both (`awaitSize()`, padding > 0) before the first fit.
+
+**Pixel 4 emulator lost DNS after `adb reboot`:** IP worked (`ping 8.8.8.8`), names didn't resolve (`ping tile.openstreetmap.org` → unknown host), so the map stayed empty. The Google-free emulator was fine. A cold boot of the emulator should fix it.
+
+**Testing the shrunk release build against the dev server:** release builds refuse plain HTTP, and turning on `isMinifyEnabled` for the debug type didn't shrink anything (10.5 MB of code instead of 2.8 MB). What works: temporarily copy `app/src/debug/AndroidManifest.xml` and `app/src/debug/res/xml/network_security_config.xml` to `app/src/release/`, build with `-Phereabouts.debugSign`, delete `app/src/release/` again. Never commit that folder.
+
+**APK size:** one APK with all four processor types is 41.8 MB, almost all of it `libmaplibre.so` (8–11 MB per type). One APK per type is about 12.5 MB (arm64).
+
+## Native Android app: guest mode and invites (2026-11-29)
+
+**An effect that clears its own key cancels itself.** The home screens take an invite the app was opened with from `HereaboutsApp.pendingInvite` in a `LaunchedEffect(pendingInvite)` and set it back to null. That change restarts the effect, so everything after the next suspension point was cancelled: the group lookup for "Join "Hiking"?" stopped halfway. It went unnoticed because the network code caught the `CancellationException` like a network error and went on without the group name ("Join this group?"). Now the handling runs in the screen's `rememberCoroutineScope()`, and every `catch (e: Exception)` around a suspending network call rethrows `CancellationException` first (`HereaboutsApi`, `GuestApi`, `LoginController`). Logcat showed it as `group info failed … ExitedCompositionCancellationException`.
+
+**A guest who joins again gets a new id** (`guest_3` → `guest_4`). To remove them again in a test, look up the current id in `/group/{id}/positions` first; removing the old id answers 200 and does nothing.
+
+**Testing invites from the web page:** `adb shell am start -a android.intent.action.VIEW -d "hereabouts://join?url=<invite link, URL-encoded>" de.jannesklee.hereabouts`. The activity is `singleTask`, so with the app open `am start` says "intent has been delivered to currently running top-most instance"; that's expected (`onNewIntent`). The web page's `intent://` link names the package `de.jannesklee.hereabouts`, so it opens the native app, not the React Native one (`com.hereabouts.companion`).
+
+**uiautomator shows texts with double quotes in single quotes** (`text='Join "Hiking"?'`), so a search for `text="…"` misses them.
+
+## Native Android app: F-Droid test build (2026-11-29)
+
+**F-Droid only finds store texts at the repository root.** fdroidserver 2.4.6 looks for `fastlane/metadata/android/<locale>/` (and `src/<flavour>/fastlane/…`, `metadata/<locale>/`) relative to the root of the cloned repository, not relative to the build's `subdir`. So `fastlane/` sits at the top of this repo (excluded from the Nextcloud package in `.nextcloudignore`), not in `android/`.
+
+**Changelogs are matched by exact version code.** With one APK per processor type (version codes `appVersionCode × 10 + 1…4`) a changelog needs one file per code; `default.txt` only fills in where nothing else matches.
+
+**Local `fdroid build` quirks** (all handled in `scripts/fdroid-test-build.sh`): the fdroiddata folder must be a git repository, otherwise `SOURCE_DATE_EPOCH` ends up `None` and the build crashes with `TypeError: str expected, not NoneType` before cloning anything. The scanner deletes `gradle-wrapper.jar`, so the project's `./gradlew` can't be the `gradle` in `config.yml`; F-Droid's own launcher `gradlew-fdroid` is no longer in fdroidserver (it moved to https://gitlab.com/fdroid/gradlew-fdroid, not in the pip package). The script uses the Gradle distribution the wrapper downloaded and checked instead (same SHA-256 as in F-Droid's transparency log). `fdroid build` exits with 0 even when the build failed ("1 build failed"), so the script checks for the APK. `fdroid lint` needs fdroiddata's `config/categories.yml`, including the category icons it names.

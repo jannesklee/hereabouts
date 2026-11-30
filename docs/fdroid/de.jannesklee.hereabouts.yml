@@ -1,0 +1,60 @@
+Categories:
+  - Location Tracker & Sharer
+License: AGPL-3.0-or-later
+AuthorName: Jannes Klee
+SourceCode: https://github.com/jannesklee/hereabouts
+IssueTracker: https://github.com/jannesklee/hereabouts/issues
+
+AutoName: Hereabouts
+
+RepoType: git
+Repo: https://github.com/jannesklee/hereabouts.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 11
+    commit: android-v0.1.0
+    subdir: android/app
+    gradle:
+      - yes
+    gradleprops:
+      - hereabouts.abi=armeabi-v7a
+
+  - versionName: 0.1.0
+    versionCode: 12
+    commit: android-v0.1.0
+    subdir: android/app
+    gradle:
+      - yes
+    gradleprops:
+      - hereabouts.abi=x86
+
+  - versionName: 0.1.0
+    versionCode: 13
+    commit: android-v0.1.0
+    subdir: android/app
+    gradle:
+      - yes
+    gradleprops:
+      - hereabouts.abi=arm64-v8a
+
+  - versionName: 0.1.0
+    versionCode: 14
+    commit: android-v0.1.0
+    subdir: android/app
+    gradle:
+      - yes
+    gradleprops:
+      - hereabouts.abi=x86_64
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^android-v[0-9.]+$
+VercodeOperation:
+  - 10 * %c + 1
+  - 10 * %c + 2
+  - 10 * %c + 3
+  - 10 * %c + 4
+UpdateCheckData: android/app/build.gradle.kts|appVersionCode = (\d+)|.|appVersionName
+  = "(.*)"
+CurrentVersion: 0.1.0
+CurrentVersionCode: 14
