@@ -48,8 +48,9 @@ Progress:
   purple). Dark mode is new: the React Native app is light only. Checked
   with larger text (1.3×). Left for you: use it on your phone instead of
   the React Native app and decide whether it replaces it on Android.
-  Differences on purpose: groups come before share links, and markers show
-  initials, not profile pictures.
+  Difference on purpose: markers show initials, not profile pictures.
+  (Groups came before share links at first; on your wish, 2026-11-30, share
+  links are on top again, as in the React Native app.)
 - **Milestone 6 done (2026-11-29), not released:** recipe draft
   `docs/fdroid/de.jannesklee.hereabouts.yml` (passes `fdroid lint`, category
   "Location Tracker & Sharer"), store texts, icon and four screenshots in

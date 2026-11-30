@@ -318,6 +318,10 @@ fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Uni
                     needed = home.needsSharing,
                     onStart = { permissions.run { sharing.start() } },
                 )
+                // Share links before groups, as in the React Native app
+                ShareLinksCard(shares = home.shares, onCreate = ::createShare, onShare = {
+                    shareText(context, it.url, context.getString(R.string.share_link_title))
+                }, onRevoke = ::revoke)
                 GroupsCard(
                     home = home,
                     nameOf = ::nameOf,
@@ -349,9 +353,6 @@ fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Uni
                         }
                     },
                 )
-                ShareLinksCard(shares = home.shares, onCreate = ::createShare, onShare = {
-                    shareText(context, it.url, context.getString(R.string.share_link_title))
-                }, onRevoke = ::revoke)
             }
         }
     }
