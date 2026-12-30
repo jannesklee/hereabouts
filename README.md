@@ -1,6 +1,6 @@
 # Hereabouts
 
-> **Status:** Actively developed. Core features below work end-to-end; not yet published to any app store. Expect some rough edges as it heads toward a first stable release.
+> **Status:** Actively developed. The Nextcloud app is available on the [Nextcloud App Store](https://apps.nextcloud.com/apps/hereabouts); the mobile apps are still built from source. Expect some rough edges as it heads toward a first stable release.
 
 A minimal Nextcloud app for live location sharing — the self-hosted alternative to WhatsApp Live Location / Google Family Sharing. No third-party services: map tiles come straight from OpenStreetMap, and everything else — accounts, groups, positions — stays on your own Nextcloud.
 
@@ -16,7 +16,7 @@ A minimal Nextcloud app for live location sharing — the self-hosted alternativ
 - **Groups** — invite family/friends into a group via a link; everyone in it can see everyone else's live position on a shared map. Create multiple groups, toggle your visibility per group, remove members, leave a group.
 - **Timed share links** — for a quick one-off share instead of a group: create a link (15 min / 1 hr / 4 hr / no expiry), send it to anyone. They open it in a browser, no account needed, and watch your position on a live map until it expires.
 - **Guests** — anyone with a group's invite link can join as a guest (just a name, no Nextcloud account) and both share their own position *and* see the rest of the group on a map, from a browser or the companion app.
-- **Companion mobile app** *(not yet available as a download — build from source)* — a React Native app (Android + iOS) for reliable background location sharing, since browser-based background GPS is limited, especially on iOS. Supports both logged-in Nextcloud accounts and guest mode (join one or more groups by pasting an invite link). See [Companion app](#companion-app-not-yet-released) below.
+- **Mobile apps** *(not yet available as downloads — build from source)* — for reliable background location sharing, since browser-based background GPS is limited, especially on iOS: a native Android app ([Android app](#android-app-not-yet-released), Kotlin, meant for F-Droid) and a React Native companion app for Android + iOS ([Companion app](#companion-app-not-yet-released)). Both support logged-in Nextcloud accounts and guest mode (join one or more groups by pasting an invite link).
 
 ## AI assistance
 
@@ -53,14 +53,16 @@ Hereabouts stores as little as possible, and all of it stays on your own Nextclo
 
 ## Installation
 
-Place the `hereabouts` folder in your Nextcloud `apps/` (or `custom_apps/`) directory and enable it:
+**From the Nextcloud App Store (recommended):** open your Nextcloud's *Apps* page, search for **Hereabouts** and install it — or get it from [apps.nextcloud.com/apps/hereabouts](https://apps.nextcloud.com/apps/hereabouts).
+
+**Manual installation:** place the `hereabouts` folder in your Nextcloud `apps/` (or `custom_apps/`) directory and enable it:
 
 ```bash
 php occ app:enable hereabouts
 php occ maintenance:repair
 ```
 
-Not yet available on the Nextcloud App Store — that's in progress (see `docs/app-store-release.md`).
+The release process is documented in `docs/app-store-release.md`.
 
 ## Development
 
