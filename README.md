@@ -41,7 +41,11 @@ Hereabouts stores as little as possible, and all of it stays on your own Nextclo
 | What is deleted, and when | `lib/BackgroundJob/CleanupExpiredGuests.php`; retention constants in `lib/AppInfo/Application.php` |
 | What the Android app stores on the phone | login encrypted in the Android Keystore, positions sent straight to your server (`android/`) |
 
-**Known limitations:** within a group, guests are identified by their name alone — there is no per-guest secret. Anyone who has the group's invite link and knows or guesses the name of a guest who is currently sharing can hand-build requests to read the group's positions without sharing themselves, or to post a position under that guest's name. Members with Nextcloud accounts are not affected — they always appear in the member list, so they cannot watch unseen. Closing this would take a per-guest secret; for now it is a deliberate decision, not an oversight.
+## Known limitations
+
+- **Guests are identified by name alone** — there is no per-guest secret. Anyone who has the group's invite link and knows or guesses the name of a guest who is currently sharing can hand-build requests to read the group's positions without sharing themselves, or to post a position under that guest's name. Members with Nextcloud accounts are not affected — they always appear in the member list, so they cannot watch unseen. Closing this would take a per-guest secret; for now it is a deliberate decision, not an oversight.
+- **Small groups only, so far** — the app has only been tested and used with a handful of people per group. No scaling or load tests exist; behavior with many members or many groups is untested.
+- **No battery optimization yet** — while sharing, the browser pages re-send the position about every 30 seconds and the mobile apps request GPS about every 5 seconds. Battery use over hours of sharing has not been measured or optimized.
 
 ## Requirements
 

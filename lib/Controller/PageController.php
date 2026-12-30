@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\FeaturePolicy;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -78,7 +79,7 @@ class PageController extends Controller {
 		\OCP\Util::addHeader('meta', ['name' => 'referrer', 'content' => 'strict-origin-when-cross-origin']);
 
 		$response = new TemplateResponse(Application::APP_ID, 'main');
-		return $response;
+		return $this->withGeolocation($response);
 	}
 
 	#[PublicPage]
@@ -140,6 +141,20 @@ class PageController extends Controller {
 
 		$response->setHeaderTitle($this->l->t('Share your location'));
 		$response->setFooterVisible(false);
+		return $this->withGeolocation($response);
+	}
+
+	/**
+	 * Nextcloud's default Feature-Policy header forbids geolocation
+	 * ("geolocation 'none'"), which makes Chromium browsers refuse the
+	 * browser location API on our pages (Firefox ignores the legacy
+	 * header). The pages that share a location opt in for their own
+	 * origin; the browser still asks the user for permission.
+	 */
+	private function withGeolocation(TemplateResponse $response): TemplateResponse {
+		$policy = new FeaturePolicy();
+		$policy->addAllowedGeoLocationDomain("'self'");
+		$response->setFeaturePolicy($policy);
 		return $response;
 	}
 
@@ -172,33 +187,31 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function view(string $token): TemplateResponse {
+		$share = null;
 		try {
 			$share = $this->shareMapper->findByToken($token);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			$response = new TemplateResponse('', 'error', [
-				'errors' => [['error' => $this->l->t('Share link not found')]],
-			], TemplateResponse::RENDER_AS_ERROR);
-			$response->setStatus(Http::STATUS_NOT_FOUND);
-			return $response;
+			// Revoked link: rendered as an ended viewer below, not as an error page.
 		}
 
-		if ($share->getExpiresAt() !== null && $share->getExpiresAt() < time()) {
-			$response = new TemplateResponse('', 'error', [
-				'errors' => [['error' => $this->l->t('This share link has expired')]],
-			], TemplateResponse::RENDER_AS_ERROR);
-			$response->setStatus(Http::STATUS_GONE);
-			return $response;
-		}
+		// Revoked or expired: the viewer shows its "link ended" overlay, so a
+		// fresh load gets the same clear message as a page that was already open
+		// when the link ended. The HTTP status still says 404/410.
+		$ended = $share === null
+			|| ($share->getExpiresAt() !== null && $share->getExpiresAt() < time());
 
-		$ownerUser = $this->userManager->get($share->getOwnerUserId());
-		$ownerDisplayName = $ownerUser !== null ? $ownerUser->getDisplayName() : $share->getOwnerUserId();
+		$ownerUser = $share !== null ? $this->userManager->get($share->getOwnerUserId()) : null;
+		$ownerDisplayName = $ownerUser !== null
+			? $ownerUser->getDisplayName()
+			: ($share !== null ? $share->getOwnerUserId() : '');
 
 		$state = [
 			'ownerDisplayName' => $ownerDisplayName,
-			'ownerAvatarUrl' => '/index.php/avatar/' . urlencode($share->getOwnerUserId()) . '/64',
-			'positionUrl' => $this->urlGenerator->linkToRoute('hereabouts.share.position', ['token' => $token]),
-			'expiresAt' => $share->getExpiresAt(),
+			'ownerAvatarUrl' => $share !== null ? '/index.php/avatar/' . urlencode($share->getOwnerUserId()) . '/64' : null,
+			'positionUrl' => $share !== null ? $this->urlGenerator->linkToRoute('hereabouts.share.position', ['token' => $token]) : '',
+			'expiresAt' => $share !== null ? $share->getExpiresAt() : null,
 			'swUrl' => $this->urlGenerator->linkToRoute('hereabouts.page.serviceWorker'),
+			'ended' => $ended,
 		];
 
 		$this->initialState->provideInitialState('hereabouts-viewer-state', $state);
@@ -213,18 +226,25 @@ class PageController extends Controller {
 		// HTTP header itself can't be overridden from app code.
 		\OCP\Util::addHeader('meta', ['name' => 'referrer', 'content' => 'strict-origin-when-cross-origin']);
 
-		$this->addLinkPreview(
-			$this->l->t('%s is sharing a live location with you', [$ownerDisplayName]),
-			$share->getExpiresAt() !== null
-				? $this->l->t('Open the link to see on a map where %s is right now. Your own location is not shared. The link works for a limited time.', [$ownerDisplayName])
-				: $this->l->t('Open the link to see on a map where %s is right now. Your own location is not shared.', [$ownerDisplayName]),
-			'preview-person.png',
-			$this->urlGenerator->linkToRouteAbsolute('hereabouts.page.view', ['token' => $token]),
-		);
+		if (!$ended) {
+			$this->addLinkPreview(
+				$this->l->t('%s is sharing a live location with you', [$ownerDisplayName]),
+				$share->getExpiresAt() !== null
+					? $this->l->t('Open the link to see on a map where %s is right now. Your own location is not shared. The link works for a limited time.', [$ownerDisplayName])
+					: $this->l->t('Open the link to see on a map where %s is right now. Your own location is not shared.', [$ownerDisplayName]),
+				'preview-person.png',
+				$this->urlGenerator->linkToRouteAbsolute('hereabouts.page.view', ['token' => $token]),
+			);
+		}
 
 		$response = new PublicTemplateResponse(Application::APP_ID, 'viewer', []);
-		$response->setHeaderTitle($ownerDisplayName . ' — ' . $this->l->t('Live location'));
+		$response->setHeaderTitle($ended
+			? $this->l->t('Live location')
+			: $ownerDisplayName . ' — ' . $this->l->t('Live location'));
 		$response->setFooterVisible(false);
+		if ($ended) {
+			$response->setStatus($share === null ? Http::STATUS_NOT_FOUND : Http::STATUS_GONE);
+		}
 		return $response;
 	}
 

@@ -153,7 +153,7 @@ $iconShield = $icon('M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5
 	<div class="ls-join-card" id="ls-error-view" style="display:none">
 		<div class="ls-join-badge ls-join-badge--error"><?php print_unescaped($iconAlert); ?></div>
 		<div class="ls-join-heading">
-			<h1>Something went wrong</h1>
+			<h1>Could not get location</h1>
 		</div>
 		<p class="ls-join-desc" id="ls-error-text"></p>
 		<button id="ls-retry-btn" type="button" class="ls-btn ls-btn--primary">Try again</button>

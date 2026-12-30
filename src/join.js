@@ -322,6 +322,12 @@ import GuestLive from './GuestLive.vue'
 				}
 				sendFake()
 				watchId = setInterval(sendFake, 10000)
+			} else if (!navigator.geolocation) {
+				// No geolocation at all: the page was opened over plain http,
+				// where browsers refuse to share a location.
+				stopSharing(false)
+				if (errorText) errorText.textContent = 'This browser cannot determine a location here. Open the page via its https:// address and allow location access, then try again.'
+				showView(errorView)
 			} else {
 				watchId = navigator.geolocation.watchPosition(
 					function (pos) {
@@ -330,7 +336,14 @@ import GuestLive from './GuestLive.vue'
 					},
 					function (err) {
 						stopSharing(false)
-						if (errorText) errorText.textContent = 'Could not get location: ' + err.message
+						// 1 = permission denied, 2 = position unavailable (e.g.
+						// location switched off on the phone), 3 = timeout
+						var reasons = {
+							1: 'Location access is blocked for this page. Allow location for this site in the browser settings (padlock icon), then try again.',
+							2: 'The phone could not determine a position. Is location switched on in the phone settings? Turn it on, then try again.',
+							3: 'No location fix within 20 seconds. Go outside or near a window, then try again.'
+						}
+						if (errorText) errorText.textContent = reasons[err.code] || ('Could not get location: ' + err.message)
 						showView(errorView)
 					},
 					{ enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 }

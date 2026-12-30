@@ -108,6 +108,14 @@ run_one() {
 	if check 200 "invite page (no login)" "$APP/join/$TOKEN"; then
 		lacks 'ls-open-app' "  no 'Open in the Hereabouts app' while app_link is off"
 	fi
+	# Chromium refuses the browser location API when the Feature-Policy
+	# header says geolocation 'none' (Nextcloud's default) - our pages must
+	# opt in, or sharing from Chrome/Edge cannot work.
+	if curl -s -D - -o /dev/null "$APP/join/$TOKEN" | grep -qi "geolocation 'none'"; then
+		fail "invite page blocks browser geolocation (Feature-Policy header)"
+	else
+		ok "invite page allows browser geolocation (Feature-Policy header)"
+	fi
 	# The web server's config cache takes a few seconds to see a value set by occ
 	occ config:app:set hereabouts app_link --value=true --type=boolean >/dev/null
 	for i in $(seq 15); do

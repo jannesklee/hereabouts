@@ -17,7 +17,7 @@
 					<LinkVariantOffIcon :size="32" />
 				</div>
 				<h2>This link is no longer active</h2>
-				<p>{{ state.ownerDisplayName }}'s location isn't shared here anymore.</p>
+				<p v-if="state.ownerDisplayName">{{ state.ownerDisplayName }}'s location isn't shared here anymore.</p>
 			</div>
 		</div>
 	</div>
@@ -42,12 +42,15 @@ export default {
 	components: { LinkVariantOffIcon, LiveMap },
 
 	data() {
+		const state = loadState('hereabouts', 'hereabouts-viewer-state')
 		return {
-			state: loadState('hereabouts', 'hereabouts-viewer-state'),
+			state,
 			// Last answer of the position endpoint; null until the first one
 			// arrives, and again once the link has ended.
 			position: null,
-			expired: false,
+			// True when the server says the link ended (revoked or expired),
+			// including on a fresh load of a dead link.
+			expired: state.ended === true,
 			nowTs: now(),
 		}
 	},

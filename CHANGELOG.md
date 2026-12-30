@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 – unreleased
+## 0.2.1 – unreleased
 
 First release in the Nextcloud App Store.
 
@@ -20,8 +20,11 @@ First release in the Nextcloud App Store.
 - Redesigned guest sign-up form on the invite page
 - New App Store description
 - People who stop sending updates count as not sharing after 15 minutes: guests drop out of the group, members stay but their position is hidden
+- The guest page names the reason when sharing cannot start (location permission blocked, location switched off on the phone, no GPS fix, page not opened via https) instead of a generic error message
 
 ### Fixed
+- Chrome and Edge could not share a location from the browser at all: Nextcloud's default Feature-Policy header forbids geolocation on app pages ("geolocation 'none'"). The main and invite pages now allow it for their own origin; the browser still asks for permission. Firefox was unaffected (it ignores the legacy header)
+- Opening a revoked or expired share link shows the viewer's "This link is no longer active" message instead of Nextcloud's error page (a page that was already open when the link ended always showed it)
 - Security: while you're logged in to Nextcloud, another website can no longer make your browser act in Hereabouts for you (for example delete a group, remove someone, hide your position or send a fake one). These actions use Nextcloud's protection against such requests again
 - The group owner can now remove guests (the remove button did nothing for them); a removed guest's open page stops sharing
 - Companion app as a guest: when the owner removes you or deletes the group, the app stops sending there, says so in the group list, and stops location updates if nothing else is shared (it used to keep sending every 5 s)
