@@ -7,7 +7,9 @@ A minimal Nextcloud app for live location sharing — the self-hosted alternativ
 ## Screenshots
 
 ![Share your location](img/screenshot_share.png)
+![A group's live map](img/screenshot_groups.png)
 ![Live viewer](img/screenshot_view.png)
+![Live viewer on a phone](img/screenshot.png)
 
 ## Features
 
