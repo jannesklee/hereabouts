@@ -1,6 +1,6 @@
 # Project Notes
 
-Origin, product vision, and current state of Hereabouts — background that doesn't fit neatly into `CLAUDE.md`'s build/architecture reference.
+Origin, product vision, and current state of Hereabouts — background that doesn't fit neatly into `AGENTS.md`'s build/architecture reference.
 
 ## Origin
 
@@ -47,7 +47,7 @@ The project started by extending PhoneTrack, but its sessions/devices/points dat
 | `hereabouts_guests` | Guests identified by (group_id, name), optional expiry |
 | `hereabouts_shares` | Timed share links: owner_user_id, token, expires_at, created_at |
 
-## Current file structure (key files not already covered in CLAUDE.md)
+## Current file structure (key files not already covered in AGENTS.md)
 
 **Backend:**
 - `lib/Controller/ShareController.php` — create(), revoke(), list(), position() for timed share links

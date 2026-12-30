@@ -87,7 +87,7 @@ Access at http://localhost:8080 (admin / admin123). See `docs/manual-testing.md`
 
 ## Android app (not yet released)
 
-A native Android app lives in `android/` (Kotlin, Jetpack Compose, MapLibre), meant for F-Droid: no Google services, works on phones without them. Same two modes as the companion app below (Nextcloud account or guest with invite links), background sharing, groups, map, share links. It is meant to replace the React Native companion on Android. Build: see `CLAUDE.md`; F-Droid release: `docs/fdroid-release.md`.
+A native Android app lives in `android/` (Kotlin, Jetpack Compose, MapLibre), meant for F-Droid: no Google services, works on phones without them. Same two modes as the companion app below (Nextcloud account or guest with invite links), background sharing, groups, map, share links. It is meant to replace the React Native companion on Android. Build: see `AGENTS.md`; F-Droid release: `docs/fdroid-release.md`.
 
 ## Companion app (not yet released)
 

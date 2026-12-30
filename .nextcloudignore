@@ -18,7 +18,7 @@ fastlane/
 .gitignore
 
 # Notes for developers, not needed on a server
-CLAUDE.md
+AGENTS.md
 docs/
 
 # Build config

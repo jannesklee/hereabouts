@@ -56,7 +56,7 @@ export default {
 	},
 
 	computed: {
-		// The shared person as a positions-API entry (see CLAUDE.md), so the
+		// The shared person as a positions-API entry (see AGENTS.md), so the
 		// map shows them like a group member: marker, popup and chip.
 		members() {
 			const p = this.position

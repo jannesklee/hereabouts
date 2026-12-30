@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The answers as the server sends them (see the shapes in CLAUDE.md). */
+/** The answers as the server sends them (see the shapes in AGENTS.md). */
 class ParseTest {
     @Test
     fun `member with a position`() {

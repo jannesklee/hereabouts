@@ -136,7 +136,7 @@ export default {
 	},
 
 	props: {
-		// Positions API entries (see CLAUDE.md), including people without a
+		// Positions API entries (see AGENTS.md), including people without a
 		// position - they get a greyed-out chip.
 		members: { type: Array, required: true },
 		title: { type: String, default: '' },

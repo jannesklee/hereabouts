@@ -4,6 +4,6 @@ vendor/
 js/
 css/
 .php*.cache
-CLAUDE.md
+AGENTS.md
 .claude/
 .expo/

@@ -101,7 +101,7 @@ One unrelated wrinkle turned up during that clean rebuild: **`configureCMakeDebu
 
 ### Android emulator dev workflow reminders
 
-- Nextcloud dev container: `docker compose -f docker-compose.dev.yml up -d` (see main `CLAUDE.md`).
+- Nextcloud dev container: `docker compose -f docker-compose.dev.yml up -d` (see main `AGENTS.md`).
 - Launch the AVD with snapshotting disabled: `emulator -avd Pixel_4 -netdelay none -netspeed full -no-snapshot-save -no-snapshot-load`. Check first that one isn't already running from an earlier session (`pgrep -fl "qemu-system.*Pixel_4"`) — a second launch against the same AVD fails with `FATAL: Running multiple emulators with the same AVD is an experimental feature`. Stop the old one cleanly with `adb emu kill` before relaunching (needed, for example, after editing `config.ini` — the running instance won't pick up the change).
 - Fake GPS on the emulator: `adb emu geo fix <lon> <lat>`.
 - After every fresh emulator boot or `expo run:android` reinstall, re-run `adb reverse tcp:8081 tcp:8081` before trying to connect the dev client.
@@ -117,7 +117,7 @@ Effect: the browser sends no `Referer` header at all when fetching OSM tiles, wh
 
 Fix: a `<meta name="referrer">` element in the page itself *can* relax this for the document's own outgoing requests, even though the HTTP header can't be touched. `lib/Controller/PageController.php` now adds one via `\OCP\Util::addHeader('meta', ['name' => 'referrer', 'content' => 'strict-origin-when-cross-origin'])` alongside the existing `theme-color` meta tag, on all three map-bearing pages (`index`, `join`, `view`). Verified in the rendered HTML output (note: PHP opcache's `revalidate_freq` — 60s in the dev container — means a PHP edit isn't guaranteed to take effect for up to a minute).
 
-The longer-term, more complete fix (already flagged in `CLAUDE.md`'s roadmap) is proxying tiles through Nextcloud instead of hitting `tile.openstreetmap.org` directly from the browser — better for privacy (family members' IPs aren't correlated with location tile requests by a third party) and removes this whole class of issue. Not done yet.
+The longer-term, more complete fix (already flagged in `AGENTS.md`'s roadmap) is proxying tiles through Nextcloud instead of hitting `tile.openstreetmap.org` directly from the browser — better for privacy (family members' IPs aren't correlated with location tile requests by a third party) and removes this whole class of issue. Not done yet.
 
 ## Migration name limits differ by Nextcloud version (matters for app renames)
 
