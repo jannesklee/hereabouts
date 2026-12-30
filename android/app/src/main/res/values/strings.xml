@@ -175,4 +175,13 @@
     <string name="join_unnamed">Join this group?</string>
     <string name="invited_by">%1$s invited you.</string>
     <string name="join_explained">You\'ll see everyone in the group on the map. Whether you share your own location there is up to you.</string>
+
+    <!-- Legal notices -->
+    <string name="back">Back</string>
+    <string name="legal_notices">Legal notices</string>
+    <string name="legal_notices_intro">Hereabouts itself is free software under the GNU AGPL, version 3 or later. The app includes the open-source libraries below; their copyright notices and license texts are reproduced here, as their licenses require for binary distributions.</string>
+    <string name="legal_notices_maplibre">MapLibre Android SDK</string>
+    <string name="legal_notices_apache">Apache License 2.0 libraries</string>
+    <string name="legal_notices_map_data">Map data</string>
+    <string name="legal_notices_osm" translatable="false">© OpenStreetMap contributors, under the Open Database License (ODbL): openstreetmap.org/copyright</string>
 </resources>

@@ -69,6 +69,7 @@ fun GuestHomeScreen(
     startSharing: Boolean,
     onSharingStarted: () -> Unit,
     onChangeSetup: () -> Unit,
+    onNotices: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -229,7 +230,7 @@ fun GuestHomeScreen(
     if (openLink != null) {
         GuestMap(openLink, onBack = { openToken = null })
     } else {
-        Scaffold(topBar = { Header(onAccount = { settingsDialog = true }) }) { padding ->
+        Scaffold(topBar = { Header(onAccount = { settingsDialog = true }, onNotices = onNotices) }) { padding ->
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier

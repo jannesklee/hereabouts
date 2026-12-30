@@ -13,6 +13,7 @@ nothing is uploaded by hand. Prepared 2026-11-29, **not released yet**.
 | Version and one-APK-per-processor switch | `android/app/build.gradle.kts` (`appVersionCode`, `appVersionName`, `-Phereabouts.abi=…`) |
 | F-Droid's source scanner over `android/` | `scripts/fdroid-scan.sh` |
 | F-Droid's build of one APK, as their server does it | `scripts/fdroid-test-build.sh [abi]` |
+| Open-source license notices in the app (MapLibre's BSD-2-Clause requires them in a binary distribution) | Legal notices screen in `android/` (ⓘ in the home screens' header, and on the setup screen before login); exact texts in `android/app/src/main/res/raw/` |
 
 `fastlane/` is in `.nextcloudignore`, so it stays out of the Nextcloud app package.
 
@@ -51,7 +52,9 @@ build without `-Phereabouts.abi` contains all four and ends in 0.
    `metadata/de.jannesklee.hereabouts.yml`, run `fdroid lint
    de.jannesklee.hereabouts` and `fdroid rewritemeta de.jannesklee.hereabouts`
    there, and open a merge request with the "App inclusion" template. Mention
-   in it that the app was written with AI assistance.
+   in it that the app was written with AI assistance, and where the
+   open-source license notices are (Legal notices screen, reachable from the
+   setup screen before login).
 5. The reviewers may ask for changes; their CI builds all four APKs. After the
    merge, the app shows up in F-Droid within a few days.
 

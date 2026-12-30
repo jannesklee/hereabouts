@@ -47,6 +47,12 @@ object AppIcons {
         moveTo(5.6f, 19.2f); arcTo(7.5f, 7.5f, 0f, false, true, 18.4f, 19.2f)
     }
 
+    val Info = icon("info") {
+        circle(12f, 12f, 10f)
+        line(12f, 11f, 12f, 16.5f)
+        line(12f, 7.4f, 12f, 7.5f)
+    }
+
     val MyLocation = icon("my_location") {
         circle(12f, 12f, 7f)
         circle(12f, 12f, 2.5f)

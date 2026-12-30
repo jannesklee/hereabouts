@@ -102,7 +102,7 @@ internal data class Confirm(
  * off when you're visible in no group and have no share link any more.
  */
 @Composable
-fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Unit) {
+fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Unit, onNotices: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sharing = app.sharing
@@ -303,7 +303,7 @@ fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Uni
             },
         )
     } else {
-        Scaffold(topBar = { Header(onAccount = { accountDialog = true }) }) { padding ->
+        Scaffold(topBar = { Header(onAccount = { accountDialog = true }, onNotices = onNotices) }) { padding ->
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
@@ -376,7 +376,7 @@ fun HomeScreen(app: HereaboutsApp, config: AppConfig, onSwitchAccount: () -> Uni
 }
 
 @Composable
-internal fun Header(onAccount: () -> Unit) {
+internal fun Header(onAccount: () -> Unit, onNotices: () -> Unit) {
     Surface(color = HeaderBlue, contentColor = Color.White) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -398,6 +398,9 @@ internal fun Header(onAccount: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onNotices) {
+                Icon(AppIcons.Info, contentDescription = stringResource(R.string.legal_notices))
+            }
             IconButton(onClick = onAccount) {
                 Icon(AppIcons.Account, contentDescription = stringResource(R.string.account))
             }

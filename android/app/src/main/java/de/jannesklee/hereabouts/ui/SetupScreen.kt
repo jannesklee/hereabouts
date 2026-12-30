@@ -70,6 +70,7 @@ fun SetupScreen(
     pendingInvite: String?,
     onCancel: (() -> Unit)?,
     onDone: () -> Unit,
+    onNotices: () -> Unit,
     /** Saves the guest setup; false if the invite didn't work. */
     onJoinAsGuest: suspend (invite: InviteLink, name: String, minutes: Int) -> Boolean,
 ) {
@@ -122,10 +123,12 @@ fun SetupScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            if (onCancel != null) {
-                TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-            } else {
-                Spacer(Modifier.height(48.dp))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onNotices) { Text(stringResource(R.string.legal_notices)) }
             }
             Text(
                 stringResource(R.string.app_name),

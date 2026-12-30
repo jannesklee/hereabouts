@@ -22,6 +22,7 @@ import de.jannesklee.hereabouts.sharing.Sharing
 import de.jannesklee.hereabouts.ui.GuestHomeScreen
 import de.jannesklee.hereabouts.ui.HereaboutsTheme
 import de.jannesklee.hereabouts.ui.HomeScreen
+import de.jannesklee.hereabouts.ui.LegalNoticesScreen
 import de.jannesklee.hereabouts.ui.SetupScreen
 
 class MainActivity : ComponentActivity() {
@@ -69,17 +70,21 @@ private fun AppRoot(app: HereaboutsApp) {
     }
     // Set after joining as a guest in the setup: the home screen starts sharing
     var startGuestSharing by rememberSaveable { mutableStateOf(false) }
+    var noticesOpen by rememberSaveable { mutableStateOf(false) }
     val current = config
 
-    if (current != null && current.isValid && !switchingAccount) {
+    if (noticesOpen) {
+        LegalNoticesScreen(onBack = { noticesOpen = false })
+    } else if (current != null && current.isValid && !switchingAccount) {
         when (current.mode) {
-            AuthMode.NEXTCLOUD -> HomeScreen(app, current, onSwitchAccount = openSetup)
+            AuthMode.NEXTCLOUD -> HomeScreen(app, current, onSwitchAccount = openSetup, onNotices = { noticesOpen = true })
             AuthMode.GUEST -> GuestHomeScreen(
                 app,
                 current,
                 startSharing = startGuestSharing,
                 onSharingStarted = { startGuestSharing = false },
                 onChangeSetup = openSetup,
+                onNotices = { noticesOpen = true },
             )
         }
     } else {
@@ -103,6 +108,7 @@ private fun AppRoot(app: HereaboutsApp) {
                 switchingAccount = false
                 resumeOnCancel = false
             },
+            onNotices = { noticesOpen = true },
             onJoinAsGuest = { invite, name, minutes ->
                 val info = GuestApi.fetchGroupInfo(invite.server, invite.token)
                 if (info != null) {
