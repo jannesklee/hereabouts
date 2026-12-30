@@ -1,0 +1,14 @@
+# Automated dependency update PRs. Security alerts are separate: enable them
+# in the repo under Settings -> Code security and analysis -> Dependabot alerts.
+version: 2
+updates:
+  # JS build dependencies (package-lock.json)
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+  # GitHub Actions workflows (.github/workflows/)
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

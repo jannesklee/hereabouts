@@ -11,6 +11,8 @@
 #      is the file the App Store will download too
 #   2. checks it: one top folder "hereabouts", the right version in
 #      appinfo/info.xml, built JavaScript included, at most 20 MB
+#   2b. compares it with the local tree (scripts/verify-release.sh), so
+#      nothing is signed that differs from what was tested locally
 #   3. signs it with your private key. gpg decrypts the key (the Nitrokey
 #      asks for its PIN) straight into openssl: the plain key is never written
 #      to a file
@@ -86,6 +88,10 @@ if grep -qx "$app/CHANGELOG.md" "$work/files"; then
 fi
 $changelog_ok || echo "Warning: CHANGELOG.md has no heading for $version, so the App Store shows no changes for it." >&2
 echo "Archive OK: $archive, $((size / 1024)) KB"
+
+# 2b. Compare with the local tree, so nothing is signed unseen. Exits 1 on
+# any difference, which stops this script before signing (set -e).
+"$(cd "$(dirname "$0")/.." && pwd)/scripts/verify-release.sh" "$version" "$work/$archive"
 
 # 3. Sign. gpg asks for the Nitrokey PIN (or the passphrase of the file).
 echo "Signing: gpg will ask to decrypt your key"
