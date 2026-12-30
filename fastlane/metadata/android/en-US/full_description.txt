@@ -21,4 +21,7 @@ Hereabouts shows family and friends on a map in real time, like live location in
 Sharing keeps running when the app is closed and after a restart of the phone, and a notification shows while it's on. The app works without Google services and gets the location from Android itself (GPS).
 
 <b>Privacy</b>
-Positions go only to the Nextcloud server you use. The server keeps only each person's latest position, no history, and hides it after 15 minutes without an update. Map tiles are loaded from OpenStreetMap's servers.
+Positions go only to the Nextcloud server you use. The server keeps only each person's latest position, no history, hides it after 15 minutes without an update and then deletes it. Expired guests and share links are deleted too. Map tiles are loaded from OpenStreetMap's servers, which see your IP address and the map area you request. No analytics, no statistics, nothing is sent to the developer.
+
+<b>Known limitation</b>
+Guests in a group are identified by their name alone, without a per-guest secret. Someone who has the group's invite link and knows or guesses the name of a guest who is currently sharing could read the group's positions without sharing themselves, or post a position under that guest's name. Members with Nextcloud accounts are not affected.

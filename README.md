@@ -1,6 +1,6 @@
 # Hereabouts
 
-> **Status:** Pre-1.0, actively developed. Core features below work end-to-end; not yet published to any app store. Expect some rough edges as it heads toward a first stable release.
+> **Status:** Actively developed. Core features below work end-to-end; not yet published to any app store. Expect some rough edges as it heads toward a first stable release.
 
 A minimal Nextcloud app for live location sharing — the self-hosted alternative to WhatsApp Live Location / Google Family Sharing. No third-party services: map tiles come straight from OpenStreetMap, and everything else — accounts, groups, positions — stays on your own Nextcloud.
 
@@ -17,6 +17,31 @@ A minimal Nextcloud app for live location sharing — the self-hosted alternativ
 - **Timed share links** — for a quick one-off share instead of a group: create a link (15 min / 1 hr / 4 hr / no expiry), send it to anyone. They open it in a browser, no account needed, and watch your position on a live map until it expires.
 - **Guests** — anyone with a group's invite link can join as a guest (just a name, no Nextcloud account) and both share their own position *and* see the rest of the group on a map, from a browser or the companion app.
 - **Companion mobile app** *(not yet available as a download — build from source)* — a React Native app (Android + iOS) for reliable background location sharing, since browser-based background GPS is limited, especially on iOS. Supports both logged-in Nextcloud accounts and guest mode (join one or more groups by pasting an invite link). See [Companion app](#companion-app-not-yet-released) below.
+
+## AI assistance
+
+Large parts of this project — the server app, the web frontend, the native Android app, the companion app, tests and this documentation — were written with AI coding assistants.
+
+## Data and privacy
+
+Hereabouts stores as little as possible, and all of it stays on your own Nextcloud, in five tables: `hereabouts_groups`, `hereabouts_members`, `hereabouts_positions`, `hereabouts_guests`, `hereabouts_shares`.
+
+- **Positions** — one row per person with their *latest* position only: no history, no movement profiles. A position stops being shown after 15 minutes without an update and is deleted by the hourly cleanup job.
+- **Groups, members, guests, share links** — the sharing relationships themselves. Guests are identified by their name within a group; guest entries that are expired, removed or inactive for a day are deleted hourly, as are expired share links.
+- **Nothing else leaves your server** — except map tiles, which the browser loads directly from OpenStreetMap: their servers see your IP address and the map area you request. No analytics, no statistics, nothing is sent to the developer.
+
+**Where to look as a human** (for reviewers, admins and the curious):
+
+| What | Where |
+|---|---|
+| The data model, table by table | `docs/project-notes.md` ("Current DB schema") |
+| Exact table definitions | `lib/Migration/` |
+| Every read and write query | `lib/Db/` (entity + mapper pairs) |
+| What the HTTP endpoints accept and store | `lib/Controller/` (`PositionController`, `GroupController`, `ShareController`) |
+| What is deleted, and when | `lib/BackgroundJob/CleanupExpiredGuests.php`; retention constants in `lib/AppInfo/Application.php` |
+| What the Android app stores on the phone | login encrypted in the Android Keystore, positions sent straight to your server (`android/`) |
+
+**Known limitations:** within a group, guests are identified by their name alone — there is no per-guest secret. Anyone who has the group's invite link and knows or guesses the name of a guest who is currently sharing can hand-build requests to read the group's positions without sharing themselves, or to post a position under that guest's name. Members with Nextcloud accounts are not affected — they always appear in the member list, so they cannot watch unseen. Closing this would take a per-guest secret; for now it is a deliberate decision, not an oversight.
 
 ## Requirements
 
@@ -74,10 +99,6 @@ npx expo run:android   # or run:ios
 ```
 
 See `docs/dev-notes.md` for the Android dev environment setup (emulator, Metro, common gotchas) and `docs/manual-testing.md` for the manual test workflow.
-
-## AI assistance
-
-Developed with AI assistance.
 
 ## License
 
