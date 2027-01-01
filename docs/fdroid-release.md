@@ -47,7 +47,10 @@ build without `-Phereabouts.abi` contains all four and ends in 0.
    git push origin android-v0.1.0
    ```
    The `android-v` prefix keeps these tags apart from the Nextcloud app's
-   `vX.Y.Z` tags, which start the GitHub package build.
+   `vX.Y.Z` tags, which start the GitHub package build. In the fdroiddata
+   metadata, `commit:` must be the **full hash** of the tag (fdroiddata
+   rejects tag or branch names there) — update it in
+   `docs/fdroid/de.jannesklee.hereabouts.yml` after tagging.
 4. Fork https://gitlab.com/fdroid/fdroiddata, copy the recipe to
    `metadata/de.jannesklee.hereabouts.yml`, run `fdroid lint
    de.jannesklee.hereabouts` and `fdroid rewritemeta de.jannesklee.hereabouts`
@@ -57,6 +60,40 @@ build without `-Phereabouts.abi` contains all four and ends in 0.
    setup screen before login).
 5. The reviewers may ask for changes; their CI builds all four APKs. After the
    merge, the app shows up in F-Droid within a few days.
+
+## Signing and reproducible builds
+
+- The Android release key lives in `~/.config/hereabouts-android/release.jks.gpg`,
+  GPG-encrypted to the Nitrokey's OpenPGP key, like the Nextcloud app key in
+  `~/.nextcloud/certificates/` (`scripts/release-appstore.sh`). Back it up
+  offline together with the keystore password (password manager).
+- `scripts/sign-android-release.sh <unsigned.apk> <signed.apk> [...]` decrypts
+  the keystore to tmpfs (Nitrokey PIN prompt), asks the keystore password once,
+  signs all given APKs with apksigner, checks automatically that all carry the
+  same certificate, writes `AllowedAPKSigningKeys` into the fdroiddata recipe,
+  extracts the signatures into `metadata/<appid>/signatures/<code>/` (via
+  `fdroid signatures`, run from the clone root derived from the recipe path),
+  canonicalizes and validates the recipe (`fdroid rewritemeta`, then
+  `fdroid lint`) and prints the APK hashes. Afterwards only git commands
+  remain in the clone. apksigner's and fdroidserver's warnings
+  are only shown on failure. Env overrides: `ANDROID_KEYSTORE_GPG`,
+  `ANDROID_APKSIGNER`, `ANDROID_KEY_ALIAS`, `FDROID_RECIPE` (default
+  `~/fdroiddata/metadata/de.jannesklee.hereabouts.yml`; point it at your own
+  clone's recipe), `FDROID_BIN`.
+- Reproducible builds: the signed APK must be byte-identical to what
+  fdroidserver builds. fdroidserver derives `SOURCE_DATE_EPOCH` from the source
+  commit's timestamp, so build the reference APKs with
+  `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct <tag>)` and run
+  `scripts/fdroid-test-build.sh <abi>` with `GIT_AUTHOR_DATE`/`GIT_COMMITTER_DATE`
+  set to the same timestamp (its throwaway commit would otherwise get "now").
+  Compare both unsigned APKs with `sha256sum`; use `diffoscope` if they differ.
+  Staging area for unsigned/signed APKs: `android/build/signing/` (gitignored).
+- After the script run, only git remains in the fdroiddata clone:
+  `git add metadata/<appid>.yml metadata/<appid>/signatures`, commit, push
+  (review `git diff` first — rewritemeta may have reformatted the recipe).
+  For the first release all of this goes into the inclusion MR. How signatures
+  for *later* releases reach fdroiddata (the update-check bot cannot sign) is
+  to be clarified with the reviewers during the first MR.
 
 ## Every later release
 

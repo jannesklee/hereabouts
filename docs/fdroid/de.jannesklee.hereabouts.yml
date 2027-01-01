@@ -10,10 +10,12 @@ AutoName: Hereabouts
 RepoType: git
 Repo: https://github.com/jannesklee/hereabouts.git
 
+# commit must be the FULL hash of the release tag — fdroiddata rejects tags or
+# branch names in this field. Update it here after every tag (see docs/fdroid-release.md).
 Builds:
   - versionName: 0.1.0
     versionCode: 11
-    commit: android-v0.1.0
+    commit: 00ea7e3024595c7eb6e5e4eec4d4ead0cce68a01
     subdir: android/app
     gradle:
       - yes
@@ -22,7 +24,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 12
-    commit: android-v0.1.0
+    commit: 00ea7e3024595c7eb6e5e4eec4d4ead0cce68a01
     subdir: android/app
     gradle:
       - yes
@@ -31,7 +33,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 13
-    commit: android-v0.1.0
+    commit: 00ea7e3024595c7eb6e5e4eec4d4ead0cce68a01
     subdir: android/app
     gradle:
       - yes
@@ -40,7 +42,7 @@ Builds:
 
   - versionName: 0.1.0
     versionCode: 14
-    commit: android-v0.1.0
+    commit: 00ea7e3024595c7eb6e5e4eec4d4ead0cce68a01
     subdir: android/app
     gradle:
       - yes
